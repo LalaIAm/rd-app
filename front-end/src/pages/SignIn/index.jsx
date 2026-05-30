@@ -19,8 +19,11 @@ const SignIn = () => {
         <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=1600" alt="Winding desert road at golden hour" className="w-full h-full object-cover object-center opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from charcoal/90 via-charcoal/40 to-transparent mix-blend-multiply"></div>
         <div className="absolute inset-0 bg-terracotta/20 mix-blend-color-burn" ></div>
+<div className="absolute inset-0 z-10 w-full h-full pointer-events-none p-12">
 
-        
+  
+</div>
+
 
        </div>
       </section>
