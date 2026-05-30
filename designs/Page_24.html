@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs | About The Journey</title>
+    
+    <!-- 
+    aesthetic_dna: Analog Scrapbook, Cinematic Road Journal, Vintage Americana, Documentary Manifesto
+    ui_paradigm: Scrollytelling Editorial Layout with Tactile Layout Layers
+    palette_choice: Sand (#F4EDE1), Pine (#4E6B5A), Terracotta (#D15A43), Mustard (#E1B55A), Charcoal (#222222)
+    -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&family=Nunito:wght@300;400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        sand: '#F4EDE1',
+                        mustard: '#E1B55A',
+                        charcoal: '#222222',
+                        terracotta: '#D15A43',
+                        paper: '#FAF9F5',
+                    },
+                    fontFamily: {
+                        kalam: ['Kalam', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                        caveat: ['Caveat', 'cursive'],
+                    },
+                    boxShadow: {
+                        'scrap': '0 20px 40px -15px rgba(0,0,0,0.1), 0 0 10px rgba(0,0,0,0.03)',
+                        'polaroid': '0 15px 35px -10px rgba(0,0,0,0.15), 0 5px 15px -5px rgba(0,0,0,0.05)',
+                        'polaroid-hover': '0 30px 60px -12px rgba(0,0,0,0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==============================================================
+           GLOBAL ARCHITECTURE & TEXTURES
+        ============================================================== */
+        :root {
+            --noise-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            --topo-url: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.08'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        body {
+            background-color: theme('colors.sand');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: var(--noise-url);
+            opacity: 0.05;
+            z-index: 50;
+            mix-blend-mode: multiply;
+        }
+
+        .bg-topo {
+            background-image: var(--topo-url);
+            background-size: 250px;
+        }
+
+        /* ==============================================================
+           TACTILE MATERIALITY
+        ============================================================== */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        }
+        .organic-border-alt {
+            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+        }
+
+        .tape-h {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+            position: absolute;
+            border-radius: 2px 4px 1px 3px;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        .polaroid {
+            background: theme('colors.paper');
+            padding: 0.75rem 0.75rem 3.5rem 0.75rem;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .polaroid:hover {
+            transform: scale(1.02) rotate(calc(var(--r, 0deg) * -0.5)) translateY(-5px);
+            z-index: 30;
+            box-shadow: theme('boxShadow.polaroid-hover');
+        }
+
+        .torn-edge {
+            mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            mask-size: cover;
+            mask-position: bottom;
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            -webkit-mask-size: cover;
+            -webkit-mask-position: bottom;
+        }
+
+        /* ==============================================================
+           ANIMATION ENGINE
+        ============================================================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 2deg)); }
+        }
+        .animate-float {
+            animation: float 7s ease-in-out infinite;
+        }
+
+        @keyframes panBg {
+            0% { transform: scale(1.05) translate(0, 0); }
+            100% { transform: scale(1.15) translate(-2%, 2%); }
+        }
+        .animate-pan {
+            animation: panBg 40s ease-in-out infinite alternate;
+        }
+
+        @keyframes drawRoute {
+            from { stroke-dashoffset: 2000; }
+            to { stroke-dashoffset: 0; }
+        }
+        .route-path {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+        }
+        .is-in-view .route-path {
+            animation: drawRoute 6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal-node {
+            opacity: 0;
+        }
+        .is-in-view.reveal-node,
+        .is-in-view .reveal-node {
+            animation: revealUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: calc(var(--idx, 0) * 150ms);
+        }
+
+        /* Nav Tab */
+        .travel-tab {
+            clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+        }
+    </style>
+</head>
+<body class="antialiased font-nunito bg-topo">
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 pointer-events-none p-4 md:p-8 flex justify-between items-start">
+        <a href="#" class="pointer-events-auto group flex items-center gap-3" rel="nofollow">
+            <div class="bg-paper shadow-md px-4 py-2 travel-tab border border-charcoal/10 flex items-center gap-2 transition-transform duration-300 group-hover:-translate-y-1">
+                <i class="ph-fill ph-paw-print text-terracotta text-lg"></i>
+                <span class="font-kalam font-bold text-xl text-charcoal leading-none pt-1">roaddoggs</span>
+            </div>
+        </a>
+        <a href="#" class="pointer-events-auto bg-charcoal text-paper px-6 py-3 font-nunito font-bold tracking-widest text-xs uppercase organic-border shadow-lg hover:bg-terracotta hover:-translate-y-1 transition-all duration-300" rel="nofollow">
+            Open Journal
+        </a>
+    </nav>
+
+    <!-- ==========================================
+         HERO SECTION: Cinematic & Emotional
+    =========================================== -->
+    <header class="relative min-h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-charcoal">
+        <!-- Cinematic Background -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=2000&q=80" alt="Cinematic open highway at sunset" class="w-full h-full object-cover opacity-60 animate-pan mix-blend-luminosity">
+            <div class="absolute inset-0 bg-gradient-to-b from-charcoal/80 via-transparent to-charcoal"></div>
+        </div>
+
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-6 text-center flex flex-col items-center">
+            <h1 class="font-playfair font-black text-5xl md:text-7xl lg:text-[7rem] text-paper tracking-tighter leading-[0.9] max-w-5xl reveal-node" style="--idx: 1;">
+                THE ROAD WAS NEVER SUPPOSED TO FEEL THIS RUSHED.
+            </h1>
+            <p class="font-nunito font-semibold text-lg md:text-2xl text-paper/80 mt-8 max-w-2xl mx-auto reveal-node" style="--idx: 3;">
+                RoadDoggs was built for people who miss wandering a little.
+            </p>
+
+            <!-- Handwritten Annotation floating -->
+            <div class="absolute right-[10%] md:right-[20%] top-[70%] md:top-[80%] animate-float reveal-node" style="--r: -4deg; --idx: 5;">
+                <div class="relative bg-paper px-4 py-2 organic-border-alt shadow-lg">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-3 bg-white/40 tape-h mask-tape rotate-2"></div>
+                    <p class="font-caveat text-xl text-charcoal">“And maybe stopping at weird diners.”</p>
+                </div>
+                <!-- Line connecting -->
+                <svg class="absolute -top-10 -left-10 w-16 h-16 text-paper/50" fill="none" viewBox="0 0 100 100">
+                    <path class="route-path" d="M90 90 Q40 50 10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 reveal-node" style="--idx: 6;">
+            <span class="font-kalam text-paper/60 text-sm">Start the engine</span>
+            <div class="w-[1px] h-12 bg-paper/20 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1/2 bg-terracotta animate-[float_2s_infinite]"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Torn Edge Transition -->
+    <div class="w-full h-16 md:h-32 bg-charcoal torn-edge absolute -mt-10 md:-mt-24 z-20 pointer-events-none"></div>
+
+    <!-- ==========================================
+         THE STORY: Scrapbook Manifesto
+    =========================================== -->
+    <section class="py-24 md:py-40 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8 items-center scroll-observer">
+            
+            <!-- Text Column -->
+            <div class="md:col-span-5 md:col-start-2 flex flex-col gap-8 reveal-node" style="--idx: 1;">
+                <div class="inline-flex items-center gap-3">
+                    <i class="ph-duotone ph-compass text-pine text-3xl"></i>
+                    <span class="font-nunito font-bold uppercase tracking-widest text-xs text-pine">Why We Built This</span>
+                </div>
+                <h2 class="font-playfair font-black text-4xl md:text-6xl text-charcoal leading-none">
+                    Somewhere along the way, road trips became a math problem.
+                </h2>
+                <div class="space-y-6 font-nunito text-lg md:text-xl text-charcoal/80 leading-relaxed font-light">
+                    <p>
+                        Optimized into spreadsheets, hotel chains, and the fastest possible route. The weird little towns disappeared behind interstate exits. The scenic roads got skipped. The detours stopped happening.
+                    </p>
+                    <p class="font-semibold text-charcoal border-l-4 border-mustard pl-6 py-2">
+                        RoadDoggs exists because the best stories usually aren't planned perfectly.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scrapbook Collage Column -->
+            <div class="md:col-span-5 relative h-[500px] md:h-[700px] w-full mt-12 md:mt-0 reveal-node" style="--idx: 3;">
+                
+                <!-- Main Polaroid -->
+                <div class="polaroid absolute top-10 left-0 w-[70%] z-20 animate-float shadow-polaroid" style="--r: -3deg;">
+                    <div class="absolute -top-3 left-[40%] w-12 h-5 bg-white/40 tape-h rotate-[-2deg]"></div>
+                    <img src="https://images.unsplash.com/photo-1777121302274-eba17d83a734?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Vintage roadside diner" class="w-full h-auto object-cover border border-charcoal/5 sepia-[.3]">
+                    <div class="mt-4 flex justify-between items-center px-2">
+                        <span class="font-caveat text-2xl text-charcoal/80">The diner off Route 6</span>
+                        <i class="ph-fill ph-star text-mustard"></i>
+                    </div>
+                </div>
+
+                <!-- Secondary map / texture -->
+                <div class="absolute top-[40%] right-0 w-[60%] z-10 animate-float shadow-scrap organic-border bg-paper p-4" style="--r: 6deg; animation-delay: -3s;">
+                    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=600&q=80" alt="Folded atlas map" class="w-full h-auto object-cover organic-border opacity-90 mix-blend-multiply">
+                    <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full border-2 border-dashed border-terracotta flex items-center justify-center rotate-12">
+                        <span class="font-kalam font-bold text-terracotta text-sm text-center leading-tight">Detour<br>Approved</span>
+                    </div>
+                </div>
+
+                <!-- Coffee Receipt -->
+                <div class="absolute bottom-[5%] left-[20%] w-[40%] z-30 animate-float" style="--r: -8deg; animation-delay: -1s;">
+                    <div class="bg-paper p-5 shadow-sm border border-charcoal/10 relative" style="clip-path: polygon(0 0, 100% 0, 100% 95%, 95% 100%, 5% 100%, 0 95%);">
+                        <p class="font-nunito font-semibold text-xs text-charcoal/50 uppercase text-center border-b border-charcoal/10 pb-2 mb-2">Guest Check</p>
+                        <p class="font-caveat text-xl text-charcoal leading-none">Coffee x2 ....... $4.50</p>
+                        <p class="font-caveat text-xl text-charcoal leading-none mt-2">Pancakes ........ $8.00</p>
+                        <div class="absolute -right-2 top-1/2 w-8 h-3 bg-white/40 tape-h rotate-[80deg]"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         THE PHILOSOPHY: Sticky Horizontal Stacks
+    =========================================== -->
+    <section class="relative bg-charcoal text-paper py-32 overflow-hidden scroll-observer">
+        <!-- Background elements -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none mix-blend-overlay">
+            <img src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=2000&q=80" alt="Foggy forest pine textures" class="w-full h-full object-cover">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 flex flex-col gap-32 relative z-10">
+            
+            <!-- Statement 1 -->
+            <div class="flex flex-col md:flex-row items-center gap-12 sticky top-32 reveal-node">
+                <div class="w-full md:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80" alt="Long road" class="w-full aspect-[4/3] object-cover organic-border shadow-2xl filter sepia-[.2]">
+                </div>
+                <div class="w-full md:w-1/2">
+                    <h3 class="font-playfair font-black text-5xl md:text-7xl text-mustard leading-none mb-6">TAKE THE LONG WAY.</h3>
+                    <p class="font-caveat text-2xl md:text-3xl text-paper/80">Good roads aren't always efficient.</p>
+                </div>
+            </div>
+
+            <!-- Statement 2 -->
+            <div class="flex flex-col md:flex-row-reverse items-center gap-12 sticky top-40 reveal-node">
+                <div class="w-full md:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1547593480-bcf8a3bae300?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Neon Motel Sign" class="w-full aspect-[4/3] object-cover organic-border-alt shadow-2xl filter contrast-125">
+                </div>
+                <div class="w-full md:w-1/2 md:text-right">
+                    <h3 class="font-playfair font-black text-5xl md:text-7xl text-terracotta leading-none mb-6">THE BEST STOPS ARE UNPLANNED.</h3>
+                    <p class="font-caveat text-2xl md:text-3xl text-paper/80">Sometimes the detour is the trip.</p>
+                </div>
+            </div>
+            
+        </div>
+        <!-- Torn bottom edge -->
+        <div class="w-full h-16 md:h-32 bg-sand torn-edge absolute bottom-0 z-20 pointer-events-none transform rotate-180"></div>
+    </section>
+
+    <!-- ==========================================
+         WHAT IT ACTUALLY IS & THE CO-PILOT
+    =========================================== -->
+    <section class="py-24 md:py-40 bg-sand relative scroll-observer">
+        <div class="max-w-7xl mx-auto px-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                
+                <!-- Left: Product/AI Explanation -->
+                <div class="flex flex-col gap-8 reveal-node" style="--idx: 1;">
+                    <div class="inline-block relative">
+                        <h2 class="font-playfair font-black text-5xl md:text-6xl text-charcoal leading-[0.9]">
+                            MEET THE <br><span class="text-pine">CO-PILOT.</span>
+                        </h2>
+                        <div class="absolute -right-8 -top-8 w-20 h-20 border-2 border-charcoal rounded-full flex items-center justify-center font-caveat text-lg -rotate-12">
+                            Always<br>awake
+                        </div>
+                    </div>
+
+                    <p class="font-nunito text-xl text-charcoal/80 font-light leading-relaxed">
+                        Part navigator. Part travel archivist. Part chaotic roadside enabler. RoadDoggs isn't just a map. It’s an AI that turns vague ideas and moods into deeply personal adventures.
+                    </p>
+                    
+                    <ul class="space-y-6 mt-4">
+                        <li class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-pine/10 flex items-center justify-center shrink-0 mt-1">
+                                <i class="ph-duotone ph-brain text-pine text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-nunito font-bold text-lg text-charcoal">It learns your roads.</p>
+                                <p class="font-nunito text-charcoal/60 leading-tight mt-1">Notices you drift toward mountain towns and remember your obsession with diners.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-terracotta/10 flex items-center justify-center shrink-0 mt-1">
+                                <i class="ph-duotone ph-cloud-sun text-terracotta text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-nunito font-bold text-lg text-charcoal">It chases the weather.</p>
+                                <p class="font-nunito text-charcoal/60 leading-tight mt-1">Knows you’ll absolutely pull over for a dramatic sunset and routes you accordingly.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Right: Visual Interface Mockup Scrapbook -->
+                <div class="relative h-[600px] w-full reveal-node" style="--idx: 3;">
+                    
+                    <!-- Faux App Container -->
+                    <div class="absolute top-[10%] left-[10%] w-[80%] h-[80%] bg-charcoal organic-border overflow-hidden shadow-2xl z-10 border-4 border-charcoal">
+                        <!-- Map background inside app -->
+                        <div class="absolute inset-0 bg-topo opacity-30 mix-blend-color-dodge"></div>
+                        
+                        <!-- UI Elements -->
+                        <div class="relative p-6 h-full flex flex-col justify-end">
+                            <!-- Faux chat bubble -->
+                            <div class="bg-paper text-charcoal p-4 rounded-2xl rounded-bl-sm w-[80%] font-nunito shadow-lg mb-4 transform hover:scale-[1.02] transition-transform">
+                                <p class="text-sm font-bold opacity-50 uppercase tracking-wider mb-1">Co-Pilot</p>
+                                <p class="text-lg leading-tight">Found a quieter scenic route for tomorrow. Adds 40 mins, but there's a legendary pancake spot midway.</p>
+                            </div>
+                            <!-- User Choice -->
+                            <div class="flex gap-2 w-full justify-end">
+                                <div class="bg-mustard text-charcoal px-4 py-2 rounded-full font-nunito font-bold shadow-md">
+                                    Take the detour
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pinned sticky note over the UI -->
+                    <div class="absolute top-[5%] -right-[5%] bg-mustard px-5 py-4 shadow-scrap z-30 animate-float" style="--r: 8deg; border-radius: 2px 255px 3px 255px / 255px 5px 225px 3px;">
+                        <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-3 bg-white/40 tape-h rotate-[-5deg]"></div>
+                        <p class="font-caveat text-2xl text-charcoal">The friend who always knows a better road.</p>
+                    </div>
+
+                    <!-- Paw print badge -->
+                    <div class="absolute bottom-[5%] -left-[5%] w-20 h-20 bg-paper rounded-full shadow-scrap z-20 flex flex-col items-center justify-center border border-charcoal/10 animate-float" style="--r: -15deg; animation-delay: -2s;">
+                        <i class="ph-fill ph-paw-print text-terracotta text-2xl mb-1"></i>
+                        <span class="font-kalam text-[10px] uppercase font-bold leading-none">Pet Safe<br>Route</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         THE COMMUNITY & THE DOG
+    =========================================== -->
+    <section class="py-24 md:py-32 bg-paper border-y border-charcoal/10 relative scroll-observer">
+        <div class="max-w-7xl mx-auto px-6">
+            
+            <div class="text-center max-w-3xl mx-auto mb-20 reveal-node">
+                <h2 class="font-playfair font-black text-4xl md:text-6xl text-charcoal leading-none mb-6">THE PEOPLE WHO GET IT.</h2>
+                <p class="font-nunito text-xl text-charcoal/70">
+                    A collective of people who stop for strange roadside attractions, save diners with flickering signs, and willingly add three extra hours for prettier roads.
+                </p>
+            </div>
+
+            <!-- Community Scrapbook Masonry -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 relative max-w-5xl mx-auto">
+                
+                <!-- Card 1 -->
+                <div class="polaroid animate-float shadow-polaroid reveal-node" style="--r: -4deg; --idx: 1;">
+                    <div class="w-full aspect-square bg-charcoal/5 mb-3 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1541364983171-a8ba01e95cfc?auto=format&fit=crop&w=500&q=80" alt="Dog looking out window" class="w-full h-full object-cover">
+                    </div>
+                    <p class="font-caveat text-2xl text-charcoal text-center">"The dog beach stop became the entire trip."</p>
+                    <div class="absolute -top-3 right-[20%] w-10 h-4 bg-white/40 tape-h rotate-12"></div>
+                </div>
+
+                <!-- Card 2 (Offset down) -->
+                <div class="polaroid animate-float shadow-polaroid mt-0 md:mt-16 reveal-node" style="--r: 3deg; --idx: 2; animation-delay: -2s;">
+                    <div class="w-full aspect-square bg-charcoal/5 mb-3 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1497515114629-f71d768fd07c?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y3VwJTIwb2YlMjBjb2ZmZWV8ZW58MHx8MHx8fDA%3D" alt="Coffee cup" class="w-full h-full object-cover filter contrast-125 sepia-[.2]">
+                    </div>
+                    <p class="font-caveat text-2xl text-terracotta text-center">"This route altered my brain chemistry."</p>
+                    <div class="absolute -top-3 left-[20%] w-10 h-4 bg-white/40 tape-h -rotate-6"></div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="polaroid animate-float shadow-polaroid reveal-node" style="--r: -2deg; --idx: 3; animation-delay: -4s;">
+                    <div class="w-full aspect-square bg-charcoal/5 mb-3 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=500&q=80" alt="Forest view" class="w-full h-full object-cover">
+                    </div>
+                    <p class="font-caveat text-2xl text-charcoal text-center">"Still thinking about this tiny town."</p>
+                    <div class="absolute bottom-2 right-2 flex gap-1">
+                        <i class="ph-fill ph-star text-mustard"></i>
+                        <i class="ph-fill ph-star text-mustard"></i>
+                        <i class="ph-fill ph-star text-mustard"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- The Dog Connection Callout -->
+            <div class="mt-32 max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12 bg-sand p-8 md:p-12 organic-border shadow-scrap reveal-node" style="--idx: 5;">
+                <div class="w-full md:w-2/5 relative">
+                    <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=600&q=80" alt="Dog in nature" class="w-full aspect-square object-cover organic-border-alt filter sepia-[.1]">
+                    <div class="absolute -bottom-6 -right-6 w-24 h-24 bg-terracotta rounded-full flex items-center justify-center text-paper font-kalam font-bold text-center leading-tight shadow-lg transform rotate-12">
+                        Good<br>Boy<br>Apprv'd
+                    </div>
+                </div>
+                <div class="w-full md:w-3/5">
+                    <h3 class="font-playfair font-black text-4xl text-charcoal mb-4">Why "RoadDoggs"?</h3>
+                    <p class="font-nunito text-lg text-charcoal/80 mb-6">
+                        Because the best road trips usually involve good company, open windows, muddy paws, snack stops, and at least one co-pilot who's just incredibly happy to be there.
+                    </p>
+                    <p class="font-caveat text-2xl text-pine">Every great trip needs a co-pilot.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==========================================
+         THE MEMORY PHILOSOPHY
+    =========================================== -->
+    <section class="py-32 md:py-48 bg-charcoal text-paper relative overflow-hidden scroll-observer">
+        <!-- Route Line ambient art -->
+        <svg class="absolute inset-0 w-full h-[150%] opacity-20 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1000 1000">
+            <path class="route-path" d="M -100,500 C 200,600 400,200 600,400 S 800,800 1100,500" stroke="#E1B55A" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 reveal-node">
+            <h2 class="font-playfair font-black text-5xl md:text-7xl text-mustard leading-none mb-8">
+                THE TRIP DOESN'T END WHEN YOU GET HOME.
+            </h2>
+            <p class="font-nunito font-light text-xl text-paper/80 mb-12 max-w-2xl mx-auto">
+                RoadDoggs remembers the roads, the weather, the bad coffee, the sunsets, the weird motels, and the moments you almost forgot. We preserve stories, not just itineraries.
+            </p>
+            
+            <div class="flex justify-center gap-4">
+                <!-- Stacked Polaroids Visual -->
+                <div class="relative w-64 h-64 mx-auto hidden md:block">
+                    <div class="absolute inset-0 bg-paper p-2 pb-10 shadow-lg transform -rotate-12 translate-x-4 translate-y-4">
+                        <div class="w-full h-full bg-charcoal/20"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-paper p-2 pb-10 shadow-lg transform rotate-6 -translate-x-4">
+                        <div class="w-full h-full bg-charcoal/10"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-paper p-2 pb-10 shadow-lg z-10">
+                        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=400&q=80" alt="Memory" class="w-full h-full object-cover">
+                        <p class="font-caveat text-xl text-charcoal text-center mt-2">Route 1, September.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         FOOTER / INVITATION
+    =========================================== -->
+    <footer class="relative py-40 overflow-hidden bg-pine text-sand text-center flex flex-col items-center justify-center scroll-observer">
+        <!-- Giant map overlay -->
+        <div class="absolute inset-0 opacity-10">
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=2000&q=80" alt="Map texture" class="w-full h-full object-cover mix-blend-overlay">
+        </div>
+        
+        <div class="relative z-10 px-6 reveal-node">
+            <h2 class="font-playfair font-black text-6xl md:text-8xl tracking-tight leading-none mb-6">THE ROAD'S STILL <br>OUT THERE.</h2>
+            <p class="font-nunito text-xl md:text-2xl text-sand/80 max-w-2xl mx-auto mb-16 font-light">
+                There are still weird little towns to find. Storms to drive through. Diners to accidentally love. Might as well go see what's waiting.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <a href="#" class="bg-terracotta text-paper px-10 py-5 font-nunito font-bold text-lg uppercase tracking-widest organic-border shadow-scrap hover:bg-mustard hover:text-charcoal hover:scale-[1.02] transition-all duration-300" rel="nofollow">
+                    Start Your Next Route &rarr;
+                </a>
+                <a href="#" class="text-sand/80 hover:text-sand font-caveat text-3xl border-b border-sand/30 hover:border-sand transition-colors pb-1" rel="nofollow">
+                    Or explore Discovery Mode
+                </a>
+            </div>
+        </div>
+
+        <!-- Subtle dog illustration / graphic element at the bottom -->
+        <div class="absolute bottom-4 right-8 opacity-40 hover:opacity-100 transition-opacity duration-500 cursor-pointer group">
+            <div class="flex items-center gap-2">
+                <span class="font-caveat text-lg transform transition-transform group-hover:-translate-x-2">sleeping in the back</span>
+                <i class="ph-duotone ph-dog text-3xl"></i>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll Observer Script for Staggered Reveals -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-in-view');
+                        // Optional: unobserve after animating
+                        // observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.scroll-observer').forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Also hit the hero right away
+            setTimeout(() => {
+                document.querySelector('header').classList.add('is-in-view');
+            }, 100);
+        });
+    </script>
+</body>
+</html>

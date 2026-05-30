@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  aesthetic_dna: Analog Scrapbook, Vintage Travel Journal, Cinematic Map Logic
+  ui_paradigm: 3-Pane Asymmetric Explorer (20/50/30) with Live Reactive Personality Map
+  palette: Sand (#F4EDE1), Charcoal (#222222), Pine (#4E6B5A), Terracotta (#D15A43), Mustard (#E1B55A)
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Travel Preferences</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,300..1000;1,300..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: '#F4EDE1',
+                        charcoal: '#222222',
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        paper: '#faf9f5'
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        kalam: ['Kalam', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        caveat: ['Caveat', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* BASE & TEXTURES */
+        :root {
+            --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opactiy='0.5'/%3E%3C/svg%3E");
+            --topo: url("data:image/svg+xml,%3Csvg width='150' height='150' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.5' fill='none' opacity='0.08'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.5' fill='none' opacity='0.05'/%3E%3Cpath d='M10 50c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.5' fill='none' opacity='0.03'/%3E%3C/svg%3E");
+            --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            background-color: theme('colors.sand');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .bg-noise {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50;
+            background-image: var(--noise); opacity: 0.04; mix-blend-mode: multiply;
+        }
+        
+        .bg-topo { background-image: var(--topo); }
+
+        /* MATERIALITY: Shapes & Tape */
+        .organic-border { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+        .organic-border-alt { border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; }
+        
+        .tape {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+            position: absolute; border-radius: 2px 4px 1px 3px;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        .polaroid {
+            background: #fffdf9; padding: 0.75rem 0.75rem 3rem 0.75rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.02);
+            transition: all 0.5s var(--spring); position: relative;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(calc(var(--r, 2deg) * 1.5)) translateY(-5px);
+            z-index: 30; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        /* CUSTOM CONTROLS */
+        .sticker-chip {
+            transition: all 0.3s var(--spring);
+            transform-origin: center;
+        }
+        .sticker-chip:hover {
+            transform: scale(1.08) rotate(calc(var(--r, 2deg)));
+            box-shadow: 4px 8px 15px -3px rgba(0,0,0,0.1);
+        }
+        .sticker-chip.active {
+            background-color: theme('colors.pine');
+            color: theme('colors.sand');
+            border-color: theme('colors.pine');
+            transform: scale(1.05) rotate(calc(var(--r, 0deg)));
+        }
+
+        input[type=range].route-slider {
+            -webkit-appearance: none; width: 100%; background: transparent; height: 40px;
+        }
+        input[type=range].route-slider::-webkit-slider-runnable-track {
+            width: 100%; height: 6px; cursor: pointer;
+            background: repeating-linear-gradient(90deg, theme('colors.charcoal/20'), theme('colors.charcoal/20') 10px, transparent 10px, transparent 20px);
+            border-radius: 3px; border: 1px dashed theme('colors.charcoal/30');
+        }
+        input[type=range].route-slider::-webkit-slider-thumb {
+            height: 24px; width: 24px; border-radius: 50%;
+            background: theme('colors.terracotta'); cursor: pointer;
+            -webkit-appearance: none; margin-top: -9px;
+            box-shadow: 0 0 0 4px theme('colors.sand'), 0 4px 10px rgba(0,0,0,0.2);
+            border: 2px solid theme('colors.charcoal');
+            transition: transform 0.2s var(--spring);
+        }
+        input[type=range].route-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        /* Toggle Checkbox */
+        .toggle-checkbox:checked { right: 0; border-color: theme('colors.pine'); }
+        .toggle-checkbox:checked + .toggle-label { background-color: theme('colors.pine'); }
+        
+        .checkbox-paw { display: none; }
+        .checkbox-paw + label {
+            cursor: pointer; position: relative; padding-left: 2rem;
+            transition: all 0.2s ease;
+        }
+        .checkbox-paw + label::before {
+            content: "\e0a2"; /* Phosphor paw print */
+            font-family: "Phosphor"; position: absolute; left: 0; top: 2px;
+            color: theme('colors.charcoal/20'); transition: all 0.3s var(--spring);
+            font-size: 1.25rem;
+        }
+        .checkbox-paw:checked + label::before {
+            color: theme('colors.terracotta'); transform: scale(1.2) rotate(-10deg);
+        }
+
+        /* ANIMATIONS */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 1deg)); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        
+        @keyframes drawRoute {
+            0% { stroke-dashoffset: 1000; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .route-path {
+            stroke-dasharray: 1000; stroke-dashoffset: 1000;
+            animation: drawRoute 8s cubic-bezier(0.25, 1, 0.5, 1) infinite alternate;
+        }
+
+        .stagger-in {
+            opacity: 0; transform: translateY(20px);
+            animation: staggerFadeUp 0.8s var(--spring) forwards;
+            animation-delay: calc(var(--idx) * 100ms);
+        }
+        @keyframes staggerFadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="antialiased font-nunito bg-topo">
+    <div class="bg-noise"></div>
+
+    <!-- MAIN GRID CONTAINER -->
+    <div class="min-h-[100dvh] w-full max-w-[1600px] mx-auto xl:grid xl:grid-cols-12 relative flex flex-col pt-12 xl:pt-0">
+        
+        <!-- ======================= LEFT RAIL : NAVIGATION ======================= -->
+        <aside class="hidden xl:block col-span-2 relative z-20 pt-24 pl-8">
+            <nav class="sticky top-24 space-y-6">
+                <!-- Clipped Notebook Tabs -->
+                <div class="relative group cursor-pointer">
+                    <div class="absolute -left-4 top-1/2 -translate-y-1/2 w-2 h-8 bg-terracotta tape tape-mask -rotate-3 transition-all"></div>
+                    <p class="font-kalam font-bold text-xl text-charcoal flex items-center gap-2">
+                        <i class="ph-duotone ph-map-trifold"></i> Route Style
+                    </p>
+                </div>
+                <div class="relative group cursor-pointer pl-2">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors">Trip Vibes</p>
+                </div>
+                <div class="relative group cursor-pointer pl-2">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors">Landscapes</p>
+                </div>
+                <div class="relative group cursor-pointer pl-2">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors">Stops & Detours</p>
+                </div>
+                <div class="relative group cursor-pointer pl-2 mt-8 pt-4 border-t border-charcoal/10">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors flex items-center gap-2">
+                        <i class="ph-duotone ph-paw-print"></i> Pet & Crew
+                    </p>
+                </div>
+                <div class="relative group cursor-pointer pl-2">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors">Weather Logic</p>
+                </div>
+                <div class="relative group cursor-pointer pl-2">
+                    <p class="font-kalam text-lg text-charcoal/50 group-hover:text-terracotta transition-colors">Nav Rules</p>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- ======================= CENTER CANVAS : PREFERENCES ======================= -->
+        <main class="col-span-12 xl:col-span-6 px-4 md:px-12 xl:px-16 pt-12 xl:pt-24 pb-40 z-10 relative">
+            
+            <!-- Hero -->
+            <header class="mb-20 stagger-in relative" style="--idx:0;">
+                <h1 class="font-playfair font-black text-5xl md:text-7xl lg:text-[5rem] text-charcoal leading-[0.9] tracking-tighter uppercase relative z-10">
+                    How Do You<br>Like To <span class="text-terracotta italic relative inline-block">Roam?
+                        <svg class="absolute w-full h-4 -bottom-1 left-0 stroke-mustard drop-shadow-sm" viewBox="0 0 100 20" preserveAspectRatio="none">
+                            <path d="M0,15 Q30,5 60,15 T100,5" fill="none" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </h1>
+                
+                <p class="font-caveat text-3xl mt-6 text-charcoal/80 -rotate-2 ml-4 animate-float" style="--r:-2deg;">
+                    "The co-pilot gets smarter the more it understands your kind of road."
+                </p>
+
+                <!-- Cinematic Photo Collage Fragment -->
+                <div class="absolute right-0 -top-8 xl:-right-12 xl:-top-16 opacity-40 xl:opacity-100 pointer-events-none z-0 rotate-12">
+                    <div class="polaroid w-40 h-48 animate-float" style="--r:12deg;">
+                        <img src="https://images.unsplash.com/photo-1542223189-67a03fa0f0bd?auto=format&fit=crop&w=400&q=80" alt="Foggy scenic road" class="w-full h-full object-cover grayscale opacity-80 mix-blend-multiply">
+                    </div>
+                    <div class="tape w-16 h-6 -top-2 left-1/2 -ml-8 -rotate-6 z-10"></div>
+                </div>
+            </header>
+
+            <!-- SECTION: ROUTE STYLE -->
+            <section class="mb-20 relative stagger-in" style="--idx:1;">
+                <div class="tape w-24 h-6 -top-3 left-10 -rotate-2 z-20"></div>
+                <div class="bg-paper p-8 lg:p-10 organic-border shadow-sm border border-charcoal/10 relative">
+                    <div class="flex items-center gap-3 mb-8">
+                        <i class="ph-duotone ph-steering-wheel text-3xl text-pine"></i>
+                        <h2 class="font-kalam text-3xl font-bold">Route & Pacing Logic</h2>
+                    </div>
+
+                    <!-- Slider 1 -->
+                    <div class="mb-10 relative">
+                        <div class="flex justify-between font-nunito font-semibold text-sm mb-4 text-charcoal/60 uppercase tracking-wider">
+                            <span>Get There Fast</span>
+                            <span>Take The Long Way</span>
+                        </div>
+                        <input type="range" class="route-slider w-full" value="80" min="0" max="100" id="scenicSlider">
+                        <p class="font-caveat text-xl text-terracotta text-right mt-3 rotate-1 opacity-90">"You prioritize scenery even if it ruins the schedule."</p>
+                    </div>
+
+                    <!-- Slider 2 -->
+                    <div class="mb-6 relative">
+                        <div class="flex justify-between font-nunito font-semibold text-sm mb-4 text-charcoal/60 uppercase tracking-wider">
+                            <span>Fully Planned</span>
+                            <span>Spontaneous Chaos</span>
+                        </div>
+                        <input type="range" class="route-slider w-full" value="65" min="0" max="100">
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TRIP VIBES -->
+            <section class="mb-20 stagger-in" style="--idx:2;">
+                <h2 class="font-kalam text-3xl font-bold mb-2 flex items-center gap-2">
+                    <i class="ph-fill ph-ticket text-mustard"></i> Trip Vibes
+                </h2>
+                <p class="font-nunito text-charcoal/60 mb-6 font-medium">Select the moods that feel most like your ideal travel identity.</p>
+                
+                <div class="flex flex-wrap gap-x-3 gap-y-4" id="vibeContainer">
+                    <!-- Chips configured via custom aesthetics -->
+                    <button class="sticker-chip active px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:-1deg">
+                        <i class="ph-fill ph-mountains text-lg"></i> Scenic Maximalism
+                    </button>
+                    <button class="sticker-chip px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:2deg">
+                        <i class="ph-fill ph-storefront text-lg"></i> Tiny Towns
+                    </button>
+                    <button class="sticker-chip px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:-3deg">
+                        <i class="ph-fill ph-ghost text-lg text-purple-600"></i> Weird Americana
+                    </button>
+                    <button class="sticker-chip active px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:1deg">
+                        <i class="ph-fill ph-cloud-rain text-lg text-blue-500"></i> Rainy Coast
+                    </button>
+                    <button class="sticker-chip px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:-2deg">
+                        <i class="ph-fill ph-fire text-lg text-orange-500"></i> Campfire Nights
+                    </button>
+                    <button class="sticker-chip active px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:3deg">
+                        <i class="ph-fill ph-coffee text-lg text-[#8B5A2B]"></i> Local Diners
+                    </button>
+                    <button class="sticker-chip px-5 py-2.5 border-2 border-charcoal/10 bg-white rounded-xl organic-border font-nunito font-bold text-sm text-charcoal flex items-center gap-2" style="--r:-1deg">
+                        <i class="ph-fill ph-moon-stars text-lg text-indigo-400"></i> Neon Motels
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION: ENVIRONMENTS & SCENERY -->
+            <section class="mb-20 stagger-in relative" style="--idx:3;">
+                <h2 class="font-kalam text-3xl font-bold mb-6">Magnetic Environments</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6 relative z-10">
+                    
+                    <div class="polaroid cursor-pointer group" style="--r:-2deg">
+                        <div class="relative overflow-hidden aspect-[4/5] bg-charcoal">
+                            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80" alt="Mountain Pass" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 var(--spring)">
+                            <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 to-transparent"></div>
+                            <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-pine border border-white"></div>
+                                <span class="font-kalam text-white text-lg leading-none">High Elevation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="polaroid cursor-pointer group scale-[1.02]" style="--r:1deg">
+                        <div class="relative overflow-hidden aspect-[4/5] bg-charcoal">
+                            <img src="https://images.unsplash.com/photo-1494783367193-149034c05e8f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8ZGVzZXJ0JTIwcm9hZHxlbnwwfHwwfHx8MA%3D%3D" alt="Desert Road" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 var(--spring)">
+                            <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 to-transparent"></div>
+                            <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-mustard border border-white"></div>
+                                <span class="font-kalam text-white text-lg leading-none">Desert Open</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="polaroid cursor-pointer group md:-mt-6" style="--r:-1deg">
+                        <div class="relative overflow-hidden aspect-[4/5] bg-charcoal">
+                            <img src="https://images.unsplash.com/photo-1506452305024-9d3f02d1c9b5?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8Zm9yZXN0JTIwZm9nfGVufDB8fDB8fHww" alt="Foggy Forest" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 var(--spring)">
+                            <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 to-transparent"></div>
+                            <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-white border border-charcoal opacity-50 relative group-hover:opacity-100 transition-opacity"></div>
+                                <span class="font-kalam text-white text-lg leading-none">Deep Pines</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION: PET & CREW -->
+            <section class="mb-20 stagger-in relative" style="--idx:4;">
+                <div class="bg-pine/5 p-8 lg:p-10 organic-border-alt relative overflow-hidden border border-pine/20">
+                    <i class="ph-duotone ph-paw-print text-[15rem] text-white absolute -right-12 -bottom-16 opacity-30 pointer-events-none -rotate-12"></i>
+                    
+                    <header class="mb-8 relative z-10">
+                        <h2 class="font-kalam text-3xl font-bold flex items-center gap-3 text-pine">
+                            <i class="ph-fill ph-dog"></i> Pet & Crew Parameters
+                        </h2>
+                        <p class="font-nunito text-charcoal/70 mt-2 font-medium max-w-md">Every good route needs stretch-stop potential. How much are we accommodating the Co-Pilot?</p>
+                    </header>
+
+                    <div class="space-y-4 relative z-10">
+                        <div>
+                            <input type="checkbox" id="dog1" class="checkbox-paw" checked>
+                            <label for="dog1" class="font-nunito font-bold text-lg text-charcoal">Strictly Pet-Friendly Lodging Only</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="dog2" class="checkbox-paw" checked>
+                            <label for="dog2" class="font-nunito font-bold text-lg text-charcoal">Prioritize Rest Stops with Parks/Grass</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="dog3" class="checkbox-paw">
+                            <label for="dog3" class="font-nunito font-bold text-lg text-charcoal">Route via swimmable water (Lakes, Dog Beaches)</label>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-pine/10 relative z-10">
+                        <p class="font-caveat text-2xl text-terracotta -rotate-2">"Maximum zoomies compatibility locked in."</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ======================= RIGHT RAIL : LIVE MAP PREVIEW ======================= -->
+        <!-- Stick on Desktop, Hide mostly on mobile until expanded -->
+        <aside class="hidden xl:flex col-span-4 h-[100dvh] sticky top-0 bg-[#1c1c1c] text-sand overflow-hidden flex-col justify-between p-10 shadow-[-20px_0_40px_-15px_rgba(0,0,0,0.5)] z-40">
+            
+            <!-- Map Texture Background -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none mix-blend-screen" style="background-image: var(--topo)"></div>
+            <div class="absolute inset-0 bg-noise opacity-20 pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-sand organic-border text-[10px] uppercase font-nunito tracking-[0.2em] font-bold mb-8 backdrop-blur-sm border border-white/5">
+                    <div class="w-1.5 h-1.5 rounded-full bg-mustard animate-pulse shadow-[0_0_10px_rgba(225,184,90,0.8)]"></div>
+                    Live Profile Preview
+                </div>
+
+                <h3 class="font-playfair text-4xl mb-4 text-mustard">The Scenic Chaos Modality</h3>
+                <p class="font-nunito text-sand/60 text-sm leading-relaxed mb-8">
+                    Based on your preferences, the AI Co-Pilot is now aggressively bypassing interstates to route through high-elevation mountain passes and coastal cloud-cover. Wait times will increase. Vibe will be immaculate.
+                </p>
+
+                <!-- Cinematic Route Playback Graphic -->
+                <div class="relative w-full aspect-square border border-white/10 organic-border overflow-hidden bg-black/40">
+                    <img src="https://images.unsplash.com/photo-1506501139174-099022df5260?auto=format&fit=crop&w=600&q=80" alt="Dark atmospheric terrain map" class="absolute inset-0 w-full h-full object-cover mix-blend-luminosity opacity-40">
+                    
+                    <!-- SVG Animated Route -->
+                    <svg class="absolute inset-0 w-full h-full drop-shadow-[0_0_8px_rgba(225,184,90,0.6)]" viewBox="0 0 200 200" preserveAspectRatio="none">
+                        <path class="route-path" d="M -10 180 Q 40 160, 60 120 T 110 90 T 150 40 T 220 20" fill="none" stroke="#E1B55A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        
+                        <!-- Waypoints -->
+                        <circle cx="60" cy="120" r="4" fill="#222" stroke="#E1B55A" stroke-width="2" />
+                        <circle cx="110" cy="90" r="4" fill="#222" stroke="#E1B55A" stroke-width="2" />
+                        <circle cx="150" cy="40" r="4" fill="#222" stroke="#E1B55A" stroke-width="2" />
+                    </svg>
+
+                    <!-- Ping Marker -->
+                    <div class="absolute left-[70%] top-[15%] flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-Mustard opacity-40"></span>
+                        <i class="ph-fill ph-ghost text-mustard relative z-10 text-xl filter drop-shadow"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic AI Conclusion -->
+            <div class="relative z-10 mt-8 bg-black/40 p-6 organic-border-alt border border-white/5 backdrop-blur-md">
+                <p class="font-caveat text-2xl text-sand rotate-1">
+                    "Honestly? We're taking the coastal route. Pack a jacket."
+                </p>
+                <div class="flex items-center gap-3 mt-4">
+                    <i class="ph-fill ph-paw-print text-white/30"></i>
+                    <i class="ph-fill ph-mountains text-white/30"></i>
+                    <i class="ph-fill ph-cloud-rain text-white/30"></i>
+                </div>
+            </div>
+            
+        </aside>
+
+    </div>
+
+    <!-- FLOATING MOBILE/DESKTOP SAVE ACTION -->
+    <div class="fixed bottom-0 left-0 w-full xl:w-2/3 p-4 md:p-8 z-50 pointer-events-none">
+        <div class="max-w-[1000px] mx-auto flex justify-end">
+            <button class="bg-terracotta text-sand px-8 py-4 rounded-full font-nunito font-bold text-lg shadow-[0_10px_30px_-10px_rgba(209,90,67,0.6)] hover:bg-[#b84a36] hover:-translate-y-1 transition-all var(--spring) pointer-events-auto flex items-center gap-2 group border border-white/10">
+                Update Road Profile
+                <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Simulating the AI Co-Pilot noticing the user's travel slider preferences and updating the UI implicitly
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('scenicSlider');
+            const chips = document.querySelectorAll('.sticker-chip');
+
+            // Interactive chip toggle logic
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chip.classList.toggle('active');
+                    // Add physical "push" effect
+                    chip.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        chip.style.transform = ''; // returns to CSS hover/active rules
+                    }, 100);
+                });
+            });
+
+            // If we were connected to a real frontend, changing the slider here 
+            // would dispatch an event to redraw the SVG map route or change the dark-panel atmospheric colors.
+            slider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                const path = document.querySelector('.route-path');
+                
+                // Purely aesthetic tweak for single-file demo purposes
+                if (val > 80) {
+                    path.setAttribute('stroke', '#D15A43'); // Terracotta
+                } else {
+                    path.setAttribute('stroke', '#E1B55A'); // Mustard
+                }
+            });
+        });
+    </script>
+</body>
+</html>

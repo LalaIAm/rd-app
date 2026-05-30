@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Trip Tweak & Edit</title>
+    <!-- 
+    aesthetic_dna: Scrapbook Collaboration, Tactical Mapping, Digital Travel Journal
+    ui_paradigm: 3-Pane Adaptive Workspace (Sidebar, Center Timeline Canvas, Right Live Map)
+    palette: Sand (#F4EDE1), Charcoal (#222222), Pine (#4E6B5A), Terracotta (#D15A43), Mustard (#E1B55A) 
+    -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,300..1000;1,300..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: '#F4EDE1',
+                        charcoal: '#222222',
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        paper: '#FFFDF9',
+                    },
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                        kalam: ['Kalam', 'cursive'],
+                        caveat: ['Caveat', 'cursive'],
+                        playfair: ['Playfair Display', 'serif'],
+                    },
+                    boxShadow: {
+                        'scrap': '4px 4px 0px rgba(34,34,34,1)',
+                        'scrap-hover': '2px 2px 0px rgba(34,34,34,1)',
+                        'floating': '0 20px 40px -15px rgba(0,0,0,0.1)',
+                        'glass': 'inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 32px rgba(0,0,0,0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS Physics, Environments & Utilities */
+        :root {
+            --index: 1;
+        }
+
+        body {
+            overscroll-behavior-y: none;
+            background-color: #F4EDE1;
+            color: #222222;
+        }
+
+        /* Topography & Noise Textures */
+        .bg-topo {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2zm0 20c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2zm0 20c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2zm0 20c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2z' fill='%23222222' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+        }
+        
+        .dark-topo {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2zm0 20c20 0 30 20 50 20s30-20 50-20v2c-20 0-30 20-50 20s-30-20-50-20v-2z' fill='%23F4EDE1' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        /* Scrollbars Custom */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(34,34,34,0.15); border-radius: 4px; }
+        
+        /* Organic Shapes & Scrapbook */
+        .organic-border { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+        .organic-border-alt { border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; }
+        
+        .tape-h {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1), inset 0 0 4px rgba(255,255,255,0.5);
+            backdrop-filter: blur(2px) sepia(10%);
+            width: 40px; height: 12px; z-index: 20;
+            transform: rotate(-3deg);
+        }
+        
+        .torn-paper {
+            position: relative;
+            background: var(--tw-bg-opacity, #FFFDF9);
+            filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));
+        }
+        .torn-paper::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 8px;
+            background: inherit;
+            clip-path: polygon(0 0, 5% 100%, 10% 0, 15% 100%, 20% 0, 25% 100%, 30% 0, 35% 100%, 40% 0, 45% 100%, 50% 0, 55% 100%, 60% 0, 65% 100%, 70% 0, 75% 100%, 80% 0, 85% 100%, 90% 0, 95% 100%, 100% 0);
+        }
+
+        /* Micro-interactions & Animations */
+        .stagger-in {
+            opacity: 0;
+            animation: slideUpFade 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: calc(var(--index) * 120ms);
+        }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(30px) rotate(calc(var(--tw-rotate, 0deg) * 1.5)); }
+            100% { opacity: 1; transform: translateY(0) rotate(var(--tw-rotate, 0deg)); }
+        }
+
+        .float-organic { animation: floatSlow 8s ease-in-out infinite; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0deg)); }
+            50% { transform: translateY(-4px) rotate(calc(var(--tw-rotate, 0deg) + 1deg)); }
+        }
+
+        @keyframes drawRoute { to { stroke-dashoffset: 0; } }
+        .draw-path {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: drawRoute 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation-delay: 1.5s; /* After intro */
+        }
+        
+        .pulse-pin { animation: pulseRing 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(209, 90, 67, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(209, 90, 67, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(209, 90, 67, 0); }
+        }
+
+        /* Intro Screen Mask */
+        .intro-layer {
+            animation: fadeOutIntro 2s cubic-bezier(0.7, 0, 0.3, 1) 1.2s forwards;
+        }
+        @keyframes fadeOutIntro { from { opacity: 1; pointer-events: auto; } to { opacity: 0; pointer-events: none; } }
+        
+        .intro-text { animation: scaleUp 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes scaleUp { 0% { transform: scale(0.9); opacity: 0;} 20% { opacity: 1;} 80% { transform: scale(1.05); opacity: 1; filter: blur(0px);} 100% { transform: scale(1.1); opacity: 0; filter: blur(10px);} }
+
+    </style>
+</head>
+<body class="font-nunito text-charcoal bg-sand bg-topo overflow-hidden relative selection:bg-terracotta selection:text-sand">
+
+    <div class="bg-noise"></div>
+
+    <!-- 00. Cinematic Intro Reveal -->
+    <div class="intro-layer fixed inset-0 z-[100] bg-charcoal dark-topo flex flex-col items-center justify-center pointer-events-auto">
+        <h1 class="intro-text font-playfair font-black text-5xl md:text-7xl text-sand uppercase tracking-tighter text-center leading-none">
+            Let's Make This<br>
+            <span class="text-terracotta inline-block -rotate-2 mt-4 custom-shape">Route Better.</span>
+        </h1>
+        <p class="intro-text font-caveat text-3xl text-sand/60 mt-6 transform rotate-2">"Good trips evolve."</p>
+    </div>
+
+    <!-- Main Workspace Architecture -->
+    <div class="min-h-[100dvh] md:h-[100dvh] w-full flex flex-col md:flex-row relative">
+
+        <!-- ========================================== -->
+        <!-- 01. LEFT SIDEBAR (Route Structure)         -->
+        <!-- ========================================== -->
+        <aside class="hidden md:flex flex-col w-[320px] bg-sand/90 backdrop-blur-md border-r border-charcoal/10 h-full relative z-30 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+            
+            <!-- Branding / Trip Header -->
+            <div class="p-6 pb-4 border-b border-charcoal/10 relative">
+                <div class="tape-h -top-1 left-4 rotate-2"></div>
+                <h2 class="font-playfair font-black text-2xl uppercase tracking-tighter leading-none mb-1 text-charcoal">Desert Motel Odyssey</h2>
+                <div class="flex items-center gap-2 mt-2 font-kalam text-xs text-pine font-bold uppercase tracking-widest">
+                    <i class="ph-bold ph-calendar-blank"></i> Oct 12 - 19 &nbsp;|&nbsp; 4 Days
+                </div>
+            </div>
+
+            <!-- Draggable Index -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 relative">
+                
+                <h3 class="font-caveat text-xl text-charcoal/40 pl-2">Tap to jump</h3>
+
+                <!-- Index Items -->
+                <ul class="space-y-3">
+                    <li class="group cursor-pointer flex items-center gap-3">
+                        <div class="w-2 h-8 bg-charcoal/10 group-hover:bg-terracotta transition-colors rounded-r-lg"></div>
+                        <div class="flex-1 border-b border-charcoal/10 pb-2 flex justify-between items-center group-hover:border-terracotta/30 transition-colors">
+                            <span class="font-nunito font-bold uppercase tracking-wider text-xs">Day 1: Leaving Town</span>
+                            <span class="font-kalam text-terracotta text-sm hidden group-hover:block transition-all">Edit</span>
+                        </div>
+                    </li>
+                    <li class="group cursor-pointer flex items-center gap-3">
+                        <div class="w-2 h-8 bg-terracotta rounded-r-lg"></div>
+                        <div class="flex-1 border-b border-terracotta/30 pb-2 flex justify-between items-center">
+                            <span class="font-nunito font-bold uppercase tracking-wider text-xs text-terracotta">Day 2: High Desert</span>
+                            <div class="flex gap-1 items-center">
+                                <i class="ph-fill ph-paw-print text-terracotta text-xs"></i>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="group cursor-pointer flex items-center gap-3 opacity-60 hover:opacity-100">
+                        <div class="w-2 h-8 bg-charcoal/10 transition-colors rounded-r-lg"></div>
+                        <div class="flex-1 border-b border-charcoal/10 pb-2 flex justify-between items-center">
+                            <span class="font-nunito font-bold uppercase tracking-wider text-xs">Day 3: The Canyon</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <!-- Tucked Folders/Modules -->
+                <div class="mt-8 pt-4 border-t border-charcoal/10 space-y-3">
+                    <div class="bg-white/50 p-3 flex justify-between items-center organic-border cursor-pointer hover:bg-white hover:shadow-sm transition-all text-sm font-semibold text-charcoal/80 group">
+                        <span class="flex items-center gap-2"><i class="ph-duotone ph-bed group-hover:text-terracotta transition-colors"></i> Lodging</span>
+                        <span class="bg-charcoal/5 px-2 py-0.5 rounded font-kalam text-xs">3 stays</span>
+                    </div>
+                    <div class="bg-white/50 p-3 flex justify-between items-center organic-border cursor-pointer hover:bg-white hover:shadow-sm transition-all text-sm font-semibold text-charcoal/80 group">
+                        <span class="flex items-center gap-2"><i class="ph-duotone ph-sparkle group-hover:text-mustard transition-colors"></i> Hidden Gems</span>
+                        <span class="bg-mustard/20 text-mustard px-2 py-0.5 rounded font-kalam text-xs">+4</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- 02. CENTER CANVAS (Live Narrative)         -->
+        <!-- ========================================== -->
+        <main class="flex-1 h-full w-full relative z-20 overflow-hidden flex flex-col pt-12 md:pt-0 pb-24 md:pb-0 bg-sand/30">
+            
+            <!-- Mobile Sticky Header -->
+            <div class="md:hidden absolute top-0 left-0 w-full p-4 bg-sand/90 backdrop-blur z-40 border-b border-charcoal/10 flex justify-between items-center">
+                <h2 class="font-playfair font-black text-xl uppercase tracking-tighter">Desert Odyssey</h2>
+                <button class="w-8 h-8 rounded-full bg-charcoal text-sand flex items-center justify-center"><i class="ph-bold ph-map-trifold"></i></button>
+            </div>
+
+            <!-- Scrollable Timeline Canvas -->
+            <div class="flex-1 overflow-y-auto px-4 md:px-8 py-8 md:py-12 relative w-full max-w-2xl mx-auto">
+                
+                <!-- Timeline Connecting Line -->
+                <div class="absolute left-6 md:left-10 top-12 bottom-0 w-[2px] bg-charcoal/10 border-l border-dashed border-charcoal/20 z-0"></div>
+
+                <!-- 02.A Header -->
+                <div class="relative z-10 pl-12 mb-10 stagger-in" style="--index: 1;">
+                    <span class="bg-charcoal text-sand font-kalam text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-sm mb-2 inline-block">Day 2</span>
+                    <h3 class="font-playfair font-black text-4xl uppercase tracking-tighter leading-none mb-1">The High Desert</h3>
+                    <p class="font-nunito text-sm text-charcoal/60">184 Miles • 4h 10m Drive time</p>
+                </div>
+
+                <!-- 02.B Editable Stop (Start) -->
+                <div class="relative z-10 flex gap-4 md:gap-6 mb-12 stagger-in group" style="--index: 2;">
+                    <!-- Timeline Node -->
+                    <div class="w-4 h-4 rounded-full bg-white border-4 border-charcoal relative top-1 flex-shrink-0 z-10 group-hover:scale-125 transition-transform"></div>
+                    
+                    <!-- Content Card (Draggable Scrapbook) -->
+                    <div class="flex-1 torn-paper bg-paper p-4 organic-border-alt cursor-grab active:cursor-grabbing hover:shadow-md transition-all border border-charcoal/5" style="--tw-rotate: -1deg;">
+                        <div class="absolute top-2 right-2 text-charcoal/20 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-dots-six-vertical text-xl"></i></div>
+                        
+                        <div class="flex gap-4">
+                            <div class="w-20 h-20 bg-charcoal/10 shrink-0 border border-charcoal/10">
+                                <img src="https://images.unsplash.com/photo-1705351574683-393742112b86?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fG1vdGVsJTIwc2lnbnxlbnwwfHwwfHx8MA%3D%3D" alt="Motel sign" class="w-full h-full object-cover mix-blend-multiply opacity-80 filter sepia-[0.3]">
+                            </div>
+                            <div class="flex-1 pt-1">
+                                <span class="font-nunito font-bold text-[10px] text-charcoal/50 uppercase tracking-widest">Departure • 9:00 AM</span>
+                                <h4 class="font-kalam font-bold text-xl leading-none mt-1 mb-1">Stardust Motel</h4>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button class="text-xs font-bold uppercase underline decoration-terracotta/30 hover:decoration-terracotta transition-colors font-nunito text-charcoal/70">Change Time</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 02.C AI Co-Pilot Intervention -->
+                <div class="relative z-10 flex gap-4 md:gap-6 mb-10 stagger-in" style="--index: 3;">
+                    <div class="w-4 h-4 bg-transparent relative top-6 flex-shrink-0">
+                        <i class="ph-duotone ph-sparkle-fill text-mustard absolute -left-1 text-2xl animate-pulse"></i>
+                    </div>
+                    
+                    <!-- Sticky Note -->
+                    <div class="flex-1 bg-mustard p-4 shadow-sm border border-charcoal/10 relative transform rotate-[2deg] mr-8 hover:rotate-0 hover:-translate-y-1 transition-all group">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-charcoal/5 pointer-events-none mix-blend-multiply shadow-inner"></div> <!-- Thumb tack shadow -->
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-mustard shadow-[0_4px_4px_rgba(0,0,0,0.2)] z-20 border border-mustard-700"></div> <!-- Tack -->
+
+                        <h4 class="font-nunito font-black uppercase text-[10px] tracking-widest text-charcoal/60 mb-2 border-b border-charcoal/20 pb-1">Co-Pilot Suggestion</h4>
+                        <p class="font-caveat text-2xl text-charcoal leading-tight mb-3">
+                            You'll hit this empty stretch right at noon. Glare is brutal. Take the scenic loop through the pines instead? It adds 20 mins but you get shade.
+                        </p>
+                        
+                        <div class="flex gap-2">
+                            <button class="bg-charcoal text-sand px-3 py-1.5 font-kalam uppercase text-xs font-bold rounded hover:bg-terracotta transition-colors">Apply Reroute</button>
+                            <button class="border border-charcoal/20 text-charcoal px-3 py-1.5 font-kalam uppercase text-xs font-bold rounded hover:bg-charcoal/5 transition-colors text-charcoal/80">Ignore</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 02.D User Mod/Active Tweak State -->
+                <div class="relative z-10 flex gap-4 md:gap-6 mb-12 stagger-in" style="--index: 4;">
+                    <div class="w-4 h-4 rounded-full bg-terracotta border-4 border-sand shadow-[0_0_0_2px_rgba(209,90,67,1)] relative top-4 flex-shrink-0 z-10"></div>
+                    
+                    <div class="flex-1 relative">
+                        <!-- Collaboration Badge -->
+                        <div class="absolute -top-3 -right-3 z-30 flex items-center gap-1 bg-sand border border-charcoal px-2 py-0.5 rounded-full shadow-sm rotate-6">
+                            <div class="w-4 h-4 bg-terracotta rounded-full flex items-center justify-center text-[8px] font-bold text-sand font-kalam">S</div>
+                            <span class="font-caveat text-sm whitespace-nowrap">Sarah added this</span>
+                        </div>
+
+                        <!-- Card with Terracotta border showing it was modified -->
+                        <div class="bg-white p-4 organic-border border-2 border-terracotta shadow-[4px_4px_0_rgba(209,90,67,0.2)] hover:shadow-[4px_4px_0_rgba(209,90,67,1)] transition-all">
+                            <div class="tape-h left-1/2 top-0 -translate-x-1/2 -translate-y-1/2"></div>
+                            
+                            <img src="https://images.unsplash.com/photo-1555992336-03a23c7b20ee?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8YW1lcmljYW4lMjBkaW5lcnxlbnwwfHwwfHx8MA%3D%3D" alt="Diner" class="w-full h-32 object-cover mb-3 grayscale mix-blend-multiply opacity-90 border border-charcoal/10">
+                            
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-playfair font-black text-2xl leading-none mb-1">Rosie's Diner</h4>
+                                    <span class="inline-block bg-pine text-sand text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm flex items-center gap-1 w-max">
+                                        <i class="ph-fill ph-paw-print"></i> Patio Friendly
+                                    </span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block font-nunito font-bold text-xs">Arrive: ~1:15 PM</span>
+                                    <span class="block font-nunito text-xs text-charcoal/60">45m stop</span>
+                                </div>
+                            </div>
+                            
+                            <p class="font-caveat text-xl text-charcoal/70 mt-2 border-t border-dashed border-charcoal/10 pt-2">
+                                "The dogs might actually riot if we skip the bacon side order here."
+                            </p>
+                        </div>
+                        
+                        <!-- Mini contextual swap button -->
+                        <div class="absolute -bottom-4 right-4 z-20">
+                            <button class="bg-charcoal text-sand w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:scale-110 hover:bg-mustard hover:text-charcoal transition-all">
+                                <i class="ph-bold ph-arrows-left-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 02.E Blank Space / Add Action -->
+                <div class="relative z-10 flex gap-4 md:gap-6 mb-32 stagger-in opacity-50 hover:opacity-100 transition-opacity cursor-pointer group" style="--index: 5;">
+                    <div class="w-4 h-4 rounded-full border-2 border-dashed border-charcoal/40 bg-sand relative top-3 flex-shrink-0 z-10"></div>
+                    <div class="flex-1 border-2 border-dashed border-charcoal/20 p-4 flex justify-between items-center group-hover:border-charcoal group-hover:bg-charcoal/5 transition-colors">
+                        <span class="font-kalam text-lg text-charcoal/60">Find a scenic detour...</span>
+                        <i class="ph-bold ph-plus-circle text-xl text-charcoal/40 group-hover:text-charcoal transition-colors"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Floating Action Dock (The "Glovebox") -->
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 w-max max-w-[90%] z-50 stagger-in" style="--index: 6;">
+                <div class="bg-charcoal border border-charcoal p-2 flex items-center gap-2 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] organic-border">
+                    <button class="bg-sand/10 hover:bg-sand/20 text-sand px-4 py-2 font-nunito font-bold text-xs uppercase tracking-widest rounded transition-colors flex items-center gap-2">
+                        <i class="ph-bold ph-arrow-counter-clockwise"></i> Undo
+                    </button>
+                    
+                    <button class="bg-terracotta text-sand px-6 py-3 font-playfair font-black text-xl italic tracking-wide rounded hover:bg-mustard hover:text-charcoal transition-all shadow-inner border border-terracotta flex items-center gap-2 group">
+                        Lock Route 
+                        <i class="ph-bold ph-check group-hover:scale-125 transition-transform"></i>
+                    </button>
+                    
+                    <button class="bg-sand/10 hover:bg-sand/20 text-sand px-4 py-2 font-nunito font-bold text-xs uppercase tracking-widest rounded transition-colors flex items-center gap-2" title="Compare Variants">
+                        <i class="ph-bold ph-stack"></i> Compare
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ========================================== -->
+        <!-- 03. RIGHT PANEL (Live Cinematic Map)       -->
+        <!-- ========================================== -->
+        <section class="hidden md:block flex-1 max-w-[45vw] lg:max-w-[50vw] h-full relative border-l border-charcoal/20 bg-charcoal overflow-hidden group">
+            
+            <!-- Map Background Image (Dark Aesthetic) -->
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80" alt="Terrain map" class="absolute inset-0 w-full h-full object-cover mix-blend-luminosity opacity-40 group-hover:scale-105 transition-transform duration-[10s] ease-out">
+            
+            <!-- Weather overlay effect -->
+            <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/60 to-transparent"></div>
+            <div class="absolute inset-0 bg-noise opacity-10"></div>
+            
+            <!-- Animated SVG Route Overlay -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none stroke-mustard drop-shadow-[0_0_8px_rgba(225,184,90,0.6)]" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+                <path d="M 200,800 Q 300,700 350,500 T 500,400 T 700,200" fill="none" stroke-width="6" stroke-linecap="round" class="draw-path" stroke-linejoin="round" />
+                <!-- Alternate Route (Ghosted) -->
+                <path d="M 350,500 Q 400,250 700,200" fill="none" class="stroke-sand opacity-30 drop-shadow-none" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round" />
+            </svg>
+
+            <!-- Map UI Elements -->
+            
+            <!-- Floating Top UI: Compare State -->
+            <div class="absolute top-6 left-6 z-20">
+                <div class="hud-glass bg-sand/10 backdrop-blur-md p-1 border border-sand/20 rounded-full flex gap-1">
+                    <button class="bg-terracotta text-sand px-4 py-1.5 rounded-full font-nunito font-bold text-xs uppercase tracking-widest shadow-sm">Fastest</button>
+                    <button class="hover:bg-white/10 text-sand/60 hover:text-sand px-4 py-1.5 rounded-full font-nunito font-bold text-xs uppercase tracking-widest transition-colors">Scenic</button>
+                    <button class="hover:bg-white/10 text-sand/60 hover:text-sand px-4 py-1.5 rounded-full font-nunito font-bold text-xs uppercase tracking-widest transition-colors">Weird</button>
+                </div>
+            </div>
+
+            <!-- Interactive Map Pins -->
+            
+            <!-- Pin 1: Active Stop -->
+            <div class="absolute top-[48%] left-[34%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group/pin cursor-pointer z-30">
+                <div class="bg-terracotta text-sand px-2 py-1 rounded shadow-lg font-kalam text-xs whitespace-nowrap opacity-0 group-hover/pin:opacity-100 group-hover/pin:-translate-y-2 transition-all absolute bottom-full mb-1">Stardust Motel</div>
+                <div class="pulse-pin w-4 h-4 rounded-full bg-sand shadow-lg border-4 border-terracotta group-hover/pin:scale-125 transition-transform"></div>
+            </div>
+
+            <!-- Pin 2: Detour Discovery -->
+            <div class="absolute top-[35%] left-[45%] transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group/pin cursor-pointer z-20">
+                <div class="bg-charcoal text-sand px-2 py-1 rounded shadow-lg font-kalam text-[10px] uppercase tracking-widest whitespace-nowrap opacity-0 group-hover/pin:opacity-100 group-hover/pin:-translate-y-2 transition-all absolute bottom-full mb-1">Hidden Canyon</div>
+                <div class="w-6 h-6 rounded-full bg-mustard border-2 border-charcoal flex items-center justify-center text-charcoal shadow-lg group-hover/pin:scale-110 transition-transform hover:-rotate-12 float-organic">
+                    <i class="ph-bold ph-binoculars text-xs"></i>
+                </div>
+                <!-- Dotted line connecting to path -->
+                <svg class="absolute top-6 left-3 w-16 h-16 pointer-events-none stroke-sand/40"><path d="M 0,0 Q 10,20 -10,40" fill="none" stroke-width="2" stroke-dasharray="4" /></svg>
+            </div>
+
+            <!-- Floating Sidebar Tool (Right edge) -->
+            <div class="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-30">
+                <button class="w-10 h-10 rounded-full bg-charcoal/80 border border-sand/20 text-sand/60 flex items-center justify-center hover:bg-sand hover:text-charcoal hover:scale-105 transition-all shadow-lg backdrop-blur" title="Recenter">
+                    <i class="ph-bold ph-crosshair text-xl"></i>
+                </button>
+                <button class="w-10 h-10 rounded-full bg-charcoal/80 border border-sand/20 text-sand/60 flex items-center justify-center hover:bg-pine hover:text-sand hover:scale-105 transition-all shadow-lg backdrop-blur" title="Dog Friendly Layer">
+                    <i class="ph-fill ph-paw-print text-xl"></i>
+                </button>
+                <button class="w-10 h-10 rounded-full bg-charcoal/80 border border-sand/20 text-sand/60 flex items-center justify-center hover:bg-mustard hover:text-charcoal hover:scale-105 transition-all shadow-lg backdrop-blur" title="Weather Radar">
+                    <i class="ph-bold ph-cloud-rain text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Map Corner Brand Whisper -->
+            <div class="absolute bottom-6 right-6 opacity-30 hover:opacity-100 transition-opacity flex items-center gap-2 select-none pointer-events-none">
+                <i class="ph-duotone ph-compass text-3xl text-sand"></i>
+                <span class="font-kalam text-sand text-sm uppercase">Manual Override Active</span>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Mobile Action FAB (Replaces Bottom Dock on small screens structurally if needed, but flex box keeps the dock centered) -->
+    <!-- (Included in center pane logic) -->
+
+    <script>
+        // Setup initial cascading animation delays for scrapbook feel
+        document.addEventListener('DOMContentLoaded', () => {
+            const staggerItems = document.querySelectorAll('.stagger-in');
+            staggerItems.forEach((item, i) => {
+                // Randomize tilt slightly for pure chaos/organic feel
+                const randomRotate = (Math.random() * 4 - 2).toFixed(1);
+                // Don't override if manually set in HTML CSS var
+                if(!item.style.getPropertyValue('--tw-rotate')) {
+                   // item.style.setProperty('--tw-rotate', `${randomRotate}deg`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs | Membership</title>
+
+    <!-- 
+      aesthetic_dna: Analog Scrapbook, Cinematic Travel Magazine, Tactile & Emotional
+      ui_paradigm: Immersive Editorial Scrollytelling & Floating Cards
+      palette: Sand (Base), Charcoal (Text/Dark Mode), Terracotta (Action), Pine (Accent), Mustard (Highlight)
+    -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: '#F4EDE1',
+                        charcoal: '#222222',
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        paper: '#FAF9F5'
+                    },
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                        kalam: ['Kalam', 'cursive'],
+                        caveat: ['Caveat', 'cursive'],
+                        playfair: ['Playfair Display', 'serif']
+                    },
+                    transitionTimingFunction: {
+                        'spring': 'cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --noise-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            --topo-url: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.1'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.08'/%3E%3C/svg%3E");
+            --topo-light: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23F4EDE1' stroke-width='0.4' fill='none' opacity='0.05'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23F4EDE1' stroke-width='0.4' fill='none' opacity='0.03'/%3E%3C/svg%3E");
+        }
+
+        body {
+            background-color: theme('colors.sand');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Ambient Noise Overlay */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: var(--noise-url);
+            opacity: 0.05;
+            z-index: 9999;
+            mix-blend-mode: multiply;
+        }
+        
+        .dark-mode-noise {
+            mix-blend-mode: overlay;
+            opacity: 0.08;
+        }
+
+        .bg-topo {
+            background-image: var(--topo-url);
+            background-size: 250px;
+        }
+        
+        .bg-topo-light {
+            background-image: var(--topo-light);
+            background-size: 250px;
+        }
+
+        /* Material / Scrapbook Elements */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        }
+        
+        .organic-border-alt {
+            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+        }
+
+        .polaroid {
+            background: theme('colors.paper');
+            padding: 0.75rem 0.75rem 3.5rem 0.75rem;
+            position: relative;
+            box-shadow: 0 15px 35px -10px rgba(0,0,0,0.15), 0 5px 15px -5px rgba(0,0,0,0.05);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .polaroid:hover {
+            transform: scale(1.02) rotate(calc(var(--r, 0deg) * -0.5)) translateY(-5px);
+            z-index: 30;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        /* Tape visual logic */
+        .tape {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+            position: absolute;
+            border-radius: 2px 4px 1px 3px;
+        }
+        .tape-mask {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Torn Edge SVG Mask */
+        .torn-edge-top {
+            mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            mask-size: cover;
+            mask-position: top;
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            -webkit-mask-size: cover;
+            -webkit-mask-position: top;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 2deg)); }
+        }
+        .animate-float { animation: float 7s ease-in-out infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        @keyframes drawRoute {
+            to { stroke-dashoffset: 0; }
+        }
+        .route-path {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: drawRoute 4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        .scrolly-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .scrolly-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Toggle Switch for Maps */
+        .map-layer { transition: opacity 0.6s ease-in-out; }
+    </style>
+</head>
+<body class="font-nunito antialiased selection:bg-terracotta selection:text-sand">
+
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 transition-all duration-300 pointer-events-none flex justify-between items-center" id="navbar">
+        <div class="pointer-events-auto flex items-center gap-2">
+            <svg class="w-8 h-8 text-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 7.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="font-kalam font-bold text-2xl tracking-tight text-charcoal">roaddoggs</span>
+        </div>
+        <div class="pointer-events-auto">
+            <button class="bg-charcoal text-sand font-kalam font-bold px-6 py-2 organic-border hover:bg-terracotta transition-colors shadow-lg">
+                Sign In
+            </button>
+        </div>
+    </nav>
+
+    <!-- Cinematography Hero -->
+    <section class="relative min-h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-sand">
+        <!-- Hero Background Assets -->
+        <div class="absolute inset-0 z-0 opacity-40">
+            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=2000&q=80" alt="Desert highway reaching into the distance" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-b from-sand via-transparent to-sand"></div>
+        </div>
+
+        <!-- Animated Route Line SVG -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none z-10 opacity-30" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <path class="route-path" d="M -100,800 S 200,800 300,600 S 500,700 600,400 S 800,200 1100,100" stroke="#D15A43" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="10 15" />
+            <path class="route-path animation-delay-2000" d="M -100,300 Q 200,400 400,200 T 800,600 T 1100,800" stroke="#4E6B5A" stroke-width="3" fill="none" stroke-linecap="round" />
+        </svg>
+
+        <!-- Hero Content -->
+        <div class="relative z-20 text-center max-w-5xl px-4 flex flex-col items-center mt-16">
+            <h1 class="font-playfair font-black text-5xl md:text-7xl lg:text-8xl text-charcoal tracking-tighter leading-[0.9] mb-6 drop-shadow-sm scrolly-reveal">
+                THE ROAD<br>GETS BETTER<br>FROM HERE.
+            </h1>
+            <p class="font-nunito text-lg md:text-2xl text-charcoal/80 max-w-2xl mx-auto leading-relaxed mb-4 scrolly-reveal border-l-2 border-terracotta pl-4 hidden md:block">
+                Unlock deeper routes, smarter co-pilot features, hidden gems, and more reasons to disappear for a weekend.
+            </p>
+
+            <!-- Floating Note -->
+            <div class="absolute -right-8 md:-right-24 top-1/2 -mt-12 bg-mustard/20 p-4 border border-mustard/40 organic-border-alt rotate-6 animate-float hidden lg:block">
+                <div class="tape w-12 h-4 top-[-8px] left-1/2 -ml-6 -rotate-3 tape-mask"></div>
+                <p class="font-caveat text-3xl text-charcoal">"Honestly? The scenic version kinda rules."</p>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce opacity-50">
+            <span class="font-kalam text-sm">Start the engine</span>
+            <i class="ph-bold ph-arrow-down"></i>
+        </div>
+    </section>
+
+    <!-- Membership Philosophy -->
+    <section class="py-24 md:py-32 px-6 bg-paper relative z-20 border-t border-charcoal/10 border-b overflow-hidden bg-topo">
+        <div class="max-w-[70rem] mx-auto flex flex-col md:flex-row items-center gap-16 relative">
+            
+            <div class="md:w-1/2 scrolly-reveal flex flex-col gap-6">
+                <div class="inline-flex max-w-max items-center gap-2 px-4 py-1.5 border-2 border-charcoal rounded-full mb-2">
+                    <i class="ph-fill ph-compass text-terracotta"></i>
+                    <span class="font-kalam font-bold text-sm tracking-widest uppercase">The RoadDoggs Ethos</span>
+                </div>
+                <h2 class="font-playfair font-black text-4xl md:text-5xl text-charcoal leading-none tracking-tight">
+                    ROADDOGGS IS BUILT FOR PEOPLE WHO DON'T WANNA TRAVEL LIKE EVERYONE ELSE.
+                </h2>
+                <p class="font-nunito text-lg text-charcoal/70 leading-relaxed">
+                    The co-pilot learns your roads, your moods, your detours, your weird diner tendencies, and the kinds of places that feel impossible to forget. We don't just find the fastest route. We find <em>your</em> route.
+                </p>
+            </div>
+
+            <!-- Scrapbook Collage -->
+            <div class="md:w-1/2 relative h-[400px] w-full scrolly-reveal">
+                
+                <!-- Polaroid 1 -->
+                <div class="polaroid absolute top-0 right-4 md:right-0 w-48 md:w-64 z-20" style="--r: 6deg;">
+                    <div class="tape w-16 h-5 top-[-10px] left-4 -rotate-6 tape-mask"></div>
+                    <img src="https://images.unsplash.com/photo-1517423568366-8b83523034fd?auto=format&fit=crop&w=400&q=80" alt="Dog looking out car window" class="w-full h-auto aspect-square object-cover sepia-[0.3]">
+                    <p class="font-caveat text-2xl text-center mt-3 text-charcoal">Good stops only.</p>
+                </div>
+                
+                <!-- Map Scrap -->
+                <div class="absolute top-20 left-4 md:left-8 bg-sand p-2 border border-charcoal/10 shadow-xl w-56 z-10 organic-border-alt rotate-[-12deg] overflow-hidden">
+                    <div class="absolute inset-0 bg-pine/10 mix-blend-multiply"></div>
+                    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=400&q=80" alt="Topographical map" class="w-full h-32 object-cover opacity-80">
+                    <div class="p-3 bg-white/50 backdrop-blur-sm -mt-6 relative z-10 rounded">
+                        <p class="font-playfair font-bold text-sm">HIDDEN GEM SPOTTED</p>
+                    </div>
+                </div>
+
+                <!-- Hand drawn circle -->
+                <svg class="absolute bottom-10 left-1/4 w-32 h-32 text-terracotta opacity-80 z-30 pointer-events-none animate-float" viewBox="0 0 100 100" style="--r: -15deg">
+                    <path d="M 50,5 C 80,10 95,30 90,60 C 85,90 60,95 30,85 C 10,75 5,50 15,25 C 25,5 45,0 50,5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" />
+                    <text x="50" y="55" font-family="'Caveat', cursive" font-size="18" fill="currentColor" text-anchor="middle" transform="rotate(-15 50 50)">Detour!</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Tiers -->
+    <section class="py-24 md:py-32 px-4 max-w-[1400px] mx-auto">
+        <div class="text-center mb-16 scrolly-reveal">
+            <h2 class="font-playfair font-black text-4xl md:text-5xl text-charcoal mb-4">CHOOSE YOUR COPILOT LEVEL</h2>
+            <p class="font-caveat text-2xl text-charcoal/70">What kind of traveler do you want to become?</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch perspective-1000">
+            
+            <!-- Tier 1: Free -->
+            <div class="bg-paper border border-charcoal/20 organic-border p-8 flex flex-col relative scrolly-reveal hover:-translate-y-2 transition-transform duration-500 hover:shadow-xl group">
+                <div class="absolute top-4 right-4 opacity-20">
+                    <i class="ph-duotone ph-map-trifold text-5xl"></i>
+                </div>
+                <h3 class="font-kalam font-bold text-2xl text-charcoal mb-1 uppercase tracking-wider">The Open Road</h3>
+                <p class="font-nunito text-sm text-charcoal/60 mb-6 italic border-b border-charcoal/10 pb-4">"Enough to get lost properly."</p>
+                
+                <div class="text-charcoal mb-8">
+                    <span class="font-playfair font-black text-5xl">Free</span>
+                </div>
+
+                <ul class="space-y-4 mb-10 flex-grow font-nunito text-charcoal/80 text-sm">
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Basic AI route planning</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Limited saved routes</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Community discoveries</li>
+                    <li class="flex items-start gap-3 text-charcoal/40"><i class="ph-bold ph-x mt-1 shrink-0"></i> Standard route generation</li>
+                </ul>
+
+                <button class="w-full py-4 border-2 border-charcoal text-charcoal font-kalam font-bold text-lg organic-border-alt hover:bg-charcoal hover:text-sand transition-colors">
+                    Start Exploring
+                </button>
+            </div>
+
+            <!-- Tier 2: Plus (Featured) -->
+            <div class="bg-sand border shadow-[0_20px_40px_-15px_rgba(209,90,67,0.2)] border-terracotta/40 organic-border-alt p-8 flex flex-col relative scrolly-reveal md:scale-105 z-10 hover:-translate-y-3 transition-transform duration-500 group">
+                <!-- Inner liquid glass border effect -->
+                <div class="absolute inset-0 organic-border-alt shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] pointer-events-none"></div>
+                <div class="tape w-20 h-6 top-[-12px] left-1/2 -ml-10 rotate-1 tape-mask hidden md:block"></div>
+                
+                <div class="absolute top-0 right-0 bg-terracotta text-sand font-kalam font-bold text-xs px-4 py-1 rounded-bl-xl shadow-sm">
+                    MOST POPULAR
+                </div>
+
+                <h3 class="font-kalam font-bold text-2xl text-terracotta mb-1 uppercase tracking-wider">The Scenic Pass</h3>
+                <p class="font-nunito text-sm text-charcoal/60 mb-6 italic border-b border-terracotta/20 pb-4">"Built for people who always take the long way home."</p>
+                
+                <div class="text-charcoal mb-2 flex items-baseline gap-2">
+                    <span class="font-playfair font-black text-5xl">$8</span>
+                    <span class="font-nunito text-sm text-charcoal/50">/ month</span>
+                </div>
+
+                <!-- Handwritten annotation -->
+                <div class="relative w-full h-8 mb-4">
+                    <p class="absolute -right-4 -top-6 font-caveat text-xl text-terracotta rotate-[-4deg] whitespace-nowrap hidden lg:block">
+                        <i class="ph-fill ph-arrow-bend-left-down inline-block mr-1"></i>
+                        Most users become aggressively scenic here.
+                    </p>
+                </div>
+
+                <ul class="space-y-4 mb-10 flex-grow font-nunito text-charcoal/90 text-sm">
+                    <li class="flex items-start gap-3 font-bold"><i class="ph-bold ph-star text-mustard mt-1 shrink-0"></i> Unlimited route generation</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Advanced AI co-pilot</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Hidden gem discovery engine</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Dog-friendly optimization (Trails & Patios)</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-check text-pine mt-1 shrink-0"></i> Offline downloads & memory playback</li>
+                </ul>
+
+                <button class="w-full py-4 bg-terracotta text-sand font-kalam font-bold text-xl organic-border shadow-lg shadow-terracotta/30 hover:bg-charcoal hover:scale-[0.98] transition-all">
+                    Unlock The Scenic Version &rarr;
+                </button>
+            </div>
+
+            <!-- Tier 3: Atlas -->
+            <div class="bg-charcoal text-sand border border-charcoal organic-border overflow-hidden p-8 flex flex-col relative scrolly-reveal hover:-translate-y-2 transition-transform duration-500 group bg-topo-light">
+                <div class="absolute inset-0 bg-noise dark-mode-noise"></div>
+                
+                <div class="absolute top-4 right-4 opacity-30 text-mustard">
+                    <i class="ph-fill ph-seal-check text-5xl"></i>
+                </div>
+
+                <h3 class="font-kalam font-bold text-2xl text-mustard mb-1 uppercase tracking-wider relative z-10">The Backroad Society</h3>
+                <p class="font-nunito text-sm text-sand/60 mb-6 italic border-b border-sand/20 pb-4 relative z-10">"For travelers who accidentally turn every trip into lore."</p>
+                
+                <div class="text-sand mb-8 relative z-10 flex items-baseline gap-2">
+                    <span class="font-playfair font-black text-5xl">$16</span>
+                    <span class="font-nunito text-sm text-sand/50">/ month</span>
+                </div>
+
+                <ul class="space-y-4 mb-10 flex-grow font-nunito text-sand/80 text-sm relative z-10">
+                    <li class="flex items-start gap-3 font-bold text-mustard"><i class="ph-bold ph-infinity mt-1 shrink-0"></i> Everything in Plus, plus:</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-diamonds-four text-mustard mt-1 shrink-0"></i> Collaborative trip rooms</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-diamonds-four text-mustard mt-1 shrink-0"></i> Custom AI travel personalities</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-diamonds-four text-mustard mt-1 shrink-0"></i> Full cinematic memory exports</li>
+                    <li class="flex items-start gap-3"><i class="ph-bold ph-diamonds-four text-mustard mt-1 shrink-0"></i> Exclusive seasonal route drops</li>
+                </ul>
+
+                <button class="w-full py-4 bg-mustard text-charcoal font-kalam font-bold text-lg organic-border-alt hover:bg-sand transition-colors relative z-10 shadow-[0_0_20px_rgba(225,184,90,0.3)]">
+                    Join The Society
+                </button>
+
+                <!-- Floating Note -->
+                <div class="absolute bottom-24 right-[-30px] rotate-[-15deg] pointer-events-none">
+                    <p class="font-caveat text-xl text-sand/40">"Chaos mode enabled."</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Visual Feature Comparison (The AI Copilot Showcase) -->
+    <section class="py-24 bg-charcoal text-paper relative overflow-hidden bg-topo-light border-y-8 border-mustard/20">
+        <div class="absolute inset-0 bg-noise dark-mode-noise"></div>
+        <div class="max-w-[1200px] mx-auto px-6 relative z-10">
+            
+            <div class="text-center mb-16 scrolly-reveal">
+                <h2 class="font-playfair font-black text-4xl md:text-5xl text-sand mb-4">THE DIFFERENCE IS IN THE DETOUR.</h2>
+                <p class="font-nunito text-lg text-sand/60 max-w-2xl mx-auto">Toggle between the Free route and the Atlas route. See what the co-pilot sees when limits are removed.</p>
+            </div>
+
+            <!-- Interactive Map Simulator -->
+            <div class="bg-sand/5 organic-border-alt border border-sand/10 p-4 md:p-8 flex flex-col items-center scrolly-reveal min-h-[500px] relative overflow-hidden backdrop-blur-md">
+                
+                <!-- Controls -->
+                <div class="flex items-center gap-4 mb-8 bg-charcoal/80 p-2 rounded-full border border-sand/20 sticky z-30">
+                    <button id="cmp-free" class="px-6 py-2 rounded-full font-kalam font-bold text-sand bg-sand/10 hover:bg-sand/20 transition-all">Basic Route</button>
+                    <button id="cmp-atlas" class="px-6 py-2 rounded-full font-kalam font-bold text-charcoal bg-mustard shadow-[0_0_15px_rgba(225,184,90,0.5)] transition-all">Atlas Route</button>
+                </div>
+
+                <!-- Simulation Canvas -->
+                <div class="relative w-full max-w-3xl aspect-[16/9] bg-black/40 organic-border overflow-hidden ring-1 ring-white/10 shadow-2xl">
+                    
+                    <!-- Free Layer -->
+                    <div id="layer-free" class="map-layer absolute inset-0 opacity-100 flex items-center justify-center">
+                        <svg viewBox="0 0 800 450" class="w-full h-full">
+                            <!-- Basic straight-ish path -->
+                            <path d="M 100,225 L 700,225" stroke="#F4EDE1" stroke-width="4" stroke-dasharray="8 8" fill="none" class="opacity-40" />
+                            <circle cx="100" cy="225" r="8" fill="#F4EDE1" />
+                            <circle cx="700" cy="225" r="8" fill="#F4EDE1" />
+                            <text x="100" y="250" font-family="Nunito" font-size="14" fill="#F4EDE1" opacity="0.6" font-weight="bold">Start (A)</text>
+                            <text x="700" y="250" font-family="Nunito" font-size="14" fill="#F4EDE1" opacity="0.6" font-weight="bold">End (B)</text>
+                            
+                            <!-- CoPilot Note -->
+                            <g transform="translate(400, 200)">
+                                <rect x="-60" y="-30" width="120" height="24" rx="4" fill="#222" stroke="#F4EDE1" stroke-opacity="0.2"/>
+                                <text x="0" y="-14" font-family="Nunito" font-size="12" fill="#F4EDE1" text-anchor="middle">"Here's a route."</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Atlas Layer (Initially fading out) -->
+                    <div id="layer-atlas" class="map-layer absolute inset-0 opacity-0 flex items-center justify-center pointer-events-none">
+                        <!-- Terrain overlay simulation -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-terracotta/20 to-pine/20 mix-blend-overlay"></div>
+                        <svg viewBox="0 0 800 450" class="w-full h-full relative z-10">
+                            <!-- Crazy scenic path -->
+                            <path d="M 100,225 C 200,50 300,350 450,150 S 600,400 700,225" stroke="#E1B55A" stroke-width="6" fill="none" class="route-path filter drop-shadow-[0_0_8px_rgba(225,184,90,0.8)]" />
+                            
+                            <!-- Pins & Discoveries -->
+                            <g transform="translate(250, 150) scale(0)" class="atlas-pin transition-transform duration-700 delay-100">
+                                <circle cx="0" cy="0" r="12" fill="#D15A43" />
+                                <text x="0" y="4" font-family="'Phosphor Icons'" font-size="14" fill="#F4EDE1" text-anchor="middle">&#xe148;</text> <!-- Coffee icon visual mapped conceptually -->
+                                <rect x="-50" y="-35" width="100" height="20" rx="4" fill="#FAF9F5" />
+                                <text x="0" y="-22" font-family="Nunito" font-weight="bold" font-size="10" fill="#222222" text-anchor="middle">Suspicious Diner</text>
+                            </g>
+                            
+                            <g transform="translate(450, 200) scale(0)" class="atlas-pin transition-transform duration-700 delay-300">
+                                <circle cx="0" cy="0" r="16" fill="#4E6B5A" />
+                                <text x="0" y="-25" font-family="Caveat" font-size="20" fill="#F4EDE1" text-anchor="middle">"Ideal sunset timing."</text>
+                            </g>
+
+                            <g transform="translate(580, 310) scale(0)" class="atlas-pin transition-transform duration-700 delay-500">
+                                <circle cx="0" cy="0" r="12" fill="#F4EDE1" />
+                                <circle cx="0" cy="0" r="4" fill="#222" />
+                                <rect x="-60" y="15" width="120" height="20" rx="4" fill="#222" stroke="#F4EDE1" stroke-opacity="0.3"/>
+                                <text x="0" y="29" font-family="Nunito" font-weight="bold" font-size="10" fill="#E1B55A" text-anchor="middle">Dog-Friendly Trail</text>
+                            </g>
+
+                            <circle cx="100" cy="225" r="8" fill="#E1B55A" />
+                            <circle cx="700" cy="225" r="8" fill="#E1B55A" />
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Dog-Friendly Perks Module -->
+    <section class="py-20 bg-pine text-sand border-y border-pine/80 relative overflow-hidden">
+        <!-- Paw Pattern Bg -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#F4EDE1 3px, transparent 3px); background-size: 40px 40px; background-position: 0 0, 20px 20px;"></div>
+        
+        <div class="max-w-[1000px] mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-12 scrolly-reveal">
+            
+            <div class="md:w-1/2 relative">
+                <div class="organic-border overflow-hidden border-4 border-sand/20 shadow-2xl skew-x-[-3deg] skew-y-[2deg] rotate-2">
+                    <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=800&q=80" alt="Dog sticking head out of car window" class="w-full h-auto object-cover opacity-90 transform scale-105 hover:scale-110 transition-transform duration-700">
+                </div>
+                <i class="ph-fill ph-paw-print text-6xl text-terracotta absolute -bottom-6 -right-6 rotate-12"></i>
+            </div>
+
+            <div class="md:w-1/2">
+                <h2 class="font-kalam font-bold text-4xl text-mustard mb-4"><i class="ph-duotone ph-bone mr-2"></i>The Co-Pilot's Co-Pilot.</h2>
+                <p class="font-nunito text-lg text-sand/90 mb-6 leading-relaxed">
+                    Premium tiers weave dog-friendly intelligence into every mile. We automatically route you near optimized stretch-stops, patio dining, shaded trails, and lodging that actually likes dogs. 
+                </p>
+                <div class="p-4 bg-black/20 organic-border-alt border border-white/10">
+                    <p class="font-caveat text-3xl text-sand">"Good co-pilots deserve elite adventures too."</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Testimonials (Scrapbook Layout) -->
+    <section class="py-32 bg-sand relative overflow-hidden">
+        <div class="max-w-[70rem] mx-auto px-6">
+            <h2 class="font-playfair font-black text-4xl text-charcoal text-center mb-16 scrolly-reveal">NOTES FROM THE GLOVEBOX</h2>
+            
+            <div class="relative min-h-[500px] flex flex-wrap justify-center items-center gap-8">
+                
+                <!-- Card 1 -->
+                <div class="polaroid w-72 lg:absolute lg:top-10 lg:left-0 z-20 hover:z-50 animate-float" style="--r: -6deg; animation-delay: 0s;">
+                    <div class="tape w-16 h-5 top-[-8px] left-1/2 -ml-8 rotate-3 tape-mask"></div>
+                    <div class="w-full aspect-[4/3] bg-pine/20 mb-4 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1503435824048-a799a3a84bf7?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bW9vZHklMjBmb3Jlc3R8ZW58MHx8MHx8fDA%3D" class="w-full h-full object-cover grayscale mix-blend-multiply" alt="Moody forest road">
+                    </div>
+                    <p class="font-nunito font-semibold text-charcoal text-sm leading-snug">"I planned a weekend trip and accidentally reset my entire mental state."</p>
+                    <p class="font-kalam text-terracotta mt-2 text-xs">— Sarah, The Scenic Pass</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="polaroid w-72 lg:absolute lg:bottom-10 lg:right-10 z-30 hover:z-50 animate-float" style="--r: 8deg; animation-delay: 1.5s;">
+                    <div class="tape w-12 h-6 top-2 -right-4 rotate-90 tape-mask opacity-60"></div>
+                    <div class="w-full aspect-square bg-mustard/20 mb-4 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1502791451862-7bd8c1df43a7?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" alt="Vintage motel sign">
+                    </div>
+                    <p class="font-nunito font-semibold text-charcoal text-sm leading-snug">"This app keeps convincing me to take weird roads and honestly it’s been incredible."</p>
+                    <p class="font-kalam text-terracotta mt-2 text-xs">— Ben, The Backroad Society</p>
+                </div>
+
+                <!-- Card 3 (Text prominent) -->
+                <div class="bg-paper p-6 organic-border shadow-xl border border-charcoal/10 w-80 lg:absolute lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 z-40 hover:z-50 rotate-2 hover:rotate-0 transition-all duration-300">
+                    <i class="ph-fill ph-quotes text-4xl text-mustard/50 mb-2"></i>
+                    <p class="font-caveat text-3xl text-charcoal leading-tight mb-4">"The dog now assumes every Friday is road-trip day. We are running out of money but the vibes are immaculate."</p>
+                    <div class="flex items-center gap-2 border-t border-charcoal/10 pt-4">
+                        <div class="w-8 h-8 rounded-full bg-terracotta flex items-center justify-center text-sand font-kalam font-bold text-xs">M&B</div>
+                        <span class="font-nunito text-xs text-charcoal/60 uppercase tracking-wider">Atlas Tier</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Guidebook FAQ -->
+    <section class="py-24 bg-paper border-t border-charcoal/10">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="font-playfair font-black text-3xl text-charcoal mb-12 flex items-center gap-4">
+                <i class="ph-duotone ph-book-open text-pine"></i>
+                Guidebook & Fine Print
+                <span class="flex-1 h-px bg-charcoal/10"></span>
+            </h2>
+
+            <div class="space-y-4 font-nunito">
+                <!-- FAQ Item 1 -->
+                <details class="group bg-sand border-l-4 border-terracotta organic-border-alt overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer bg-white/40 hover:bg-white/60 transition-colors list-none">
+                        <h3 class="font-bold text-lg text-charcoal">If I downgrade, do I lose my saved routes?</h3>
+                        <i class="ph-bold ph-caret-down transform transition-transform group-open:-rotate-180 text-terracotta"></i>
+                    </summary>
+                    <div class="p-6 border-t border-charcoal/5 text-charcoal/70 bg-sand/50">
+                        <p>Nope. Your routes are locked in the glovebox forever. You just won't be able to generate new Atlas-level complex routes or use premium discovery features until you upgrade again.</p>
+                    </div>
+                </details>
+
+                <!-- FAQ Item 2 -->
+                <details class="group bg-sand border-l-4 border-mustard organic-border-alt overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer bg-white/40 hover:bg-white/60 transition-colors list-none">
+                        <h3 class="font-bold text-lg text-charcoal">What's "Chaos Mode" in The Backroad Society?</h3>
+                        <i class="ph-bold ph-caret-down transform transition-transform group-open:-rotate-180 text-mustard"></i>
+                    </summary>
+                    <div class="p-6 border-t border-charcoal/5 text-charcoal/70 bg-sand/50">
+                        <p>It's a co-pilot setting that aggressively prioritizes weird roadside attractions, odd diners, and obscure scenic loops, completely abandoning ETA logic. Use with caution/glee.</p>
+                    </div>
+                </details>
+                
+                <!-- FAQ Item 3 -->
+                <details class="group bg-sand border-l-4 border-pine organic-border-alt overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer bg-white/40 hover:bg-white/60 transition-colors list-none">
+                        <h3 class="font-bold text-lg text-charcoal">Can I share my Plus/Atlas routes with free users?</h3>
+                        <i class="ph-bold ph-caret-down transform transition-transform group-open:-rotate-180 text-pine"></i>
+                    </summary>
+                    <div class="p-6 border-t border-charcoal/5 text-charcoal/70 bg-sand/50">
+                        <p>Absolutely. You're the driver. If you build a premium route in a Collaborative Trip Room, your free-tier co-pilots can view, navigate, and add basic stops alongside you.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="min-h-[70vh] relative flex items-center justify-center bg-charcoal overflow-hidden torn-edge-top z-30 mt-[-2rem]">
+        <div class="absolute inset-0 bg-noise dark-mode-noise"></div>
+        
+        <!-- Ambient Sunset Gradient glow in center -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] md:w-[40vw] md:h-[40vw] bg-terracotta/20 blur-[100px] rounded-full mix-blend-screen pointer-events-none"></div>
+
+        <div class="relative z-10 text-center px-4 flex flex-col items-center max-w-4xl">
+            <h2 class="font-playfair font-black text-5xl md:text-7xl text-sand tracking-tighter leading-none mb-6">
+                THE ROAD'S NOT GONNA DRIVE ITSELF.
+            </h2>
+            <p class="font-caveat text-3xl text-mustard mb-10 rotate-[-2deg]">
+                Might as well make the route unforgettable.
+            </p>
+            <button class="bg-sand text-charcoal font-kalam font-bold text-xl md:text-2xl px-12 py-5 organic-border-alt hover:bg-mustard transition-colors shadow-[0_0_30px_rgba(244,237,225,0.15)] hover:scale-[1.02] active:scale-[0.98]">
+                START THE NEXT ADVENTURE &rarr;
+            </button>
+        </div>
+
+        <!-- Tiny napping dog detail -->
+        <div class="absolute bottom-6 right-6 opacity-30 text-sand flex flex-col items-center text-center">
+            <i class="ph-duotone ph-dog text-3xl"></i>
+            <span class="font-kalam text-xs tracking-widest mt-1 uppercase">Co-pilot napping</span>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Functional UI: Toggle Pricing Demo Layers
+            const btnFree = document.getElementById("cmp-free");
+            const btnAtlas = document.getElementById("cmp-atlas");
+            const layerFree = document.getElementById("layer-free");
+            const layerAtlas = document.getElementById("layer-atlas");
+            const atlasPins = document.querySelectorAll(".atlas-pin");
+
+            btnFree.addEventListener("click", () => {
+                // Button styles
+                btnFree.className = "px-6 py-2 rounded-full font-kalam font-bold text-charcoal bg-sand shadow-[0_0_15px_rgba(244,237,225,0.5)] transition-all";
+                btnAtlas.className = "px-6 py-2 rounded-full font-kalam font-bold text-sand bg-sand/10 hover:bg-sand/20 transition-all";
+                // Visibility
+                layerFree.classList.remove("opacity-0");
+                layerFree.classList.add("opacity-100");
+                layerAtlas.classList.remove("opacity-100");
+                layerAtlas.classList.add("opacity-0");
+                // Reset scales
+                atlasPins.forEach(pin => pin.style.transform = "scale(0)");
+            });
+
+            btnAtlas.addEventListener("click", () => {
+                // Button styles
+                btnAtlas.className = "px-6 py-2 rounded-full font-kalam font-bold text-charcoal bg-mustard shadow-[0_0_15px_rgba(225,184,90,0.5)] transition-all";
+                btnFree.className = "px-6 py-2 rounded-full font-kalam font-bold text-sand bg-sand/10 hover:bg-sand/20 transition-all";
+                // Visibility
+                layerFree.classList.remove("opacity-100");
+                layerFree.classList.add("opacity-0");
+                layerAtlas.classList.remove("opacity-0");
+                layerAtlas.classList.add("opacity-100");
+                // Grow pins
+                setTimeout(() => {
+                    atlasPins.forEach(pin => pin.style.transform = "scale(1)");
+                }, 100);
+            });
+
+            // Initial Trigger to set up visual defaults programmatically
+            btnAtlas.click(); // Start on Atlas for better initial impression.
+
+            // Scroll Reveal Intersection Observer
+            const scrollyElements = document.querySelectorAll(".scrolly-reveal");
+            const observerOptions = {
+                root: null,
+                rootMargin: "0px",
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            scrollyElements.forEach(el => observer.observe(el));
+
+            // Nav Bar logic on scroll
+            const navbar = document.getElementById("navbar");
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-sand/80', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                    navbar.classList.remove('py-6');
+                } else {
+                    navbar.classList.remove('bg-sand/80', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                    navbar.classList.add('py-6');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

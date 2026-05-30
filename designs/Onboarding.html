@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Build Your Escape</title>
+    
+    <!-- Fonts: Nunito, Kalam, Playfair Display, Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        sand: '#F4EDE1',
+                        dust: '#EAE1D1',
+                        charcoal: '#222222',
+                        offblack: '#1a1a1a'
+                    },
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                        kalam: ['Kalam', 'cursive'],
+                        playfair: ['Playfair Display', 'serif'],
+                        caveat: ['Caveat', 'cursive']
+                    },
+                    transitionTimingFunction: {
+                        'spring': 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'cinematic': 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    },
+                    animation: {
+                        'slow-float': 'floatSlow 8s ease-in-out infinite',
+                        'fast-float': 'floatSlow 5s ease-in-out infinite reverse',
+                        'stamp': 'stampIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(var(--r, 0deg))' },
+                            '50%': { transform: 'translateY(-15px) rotate(calc(var(--r, 0deg) + 2deg))' },
+                        },
+                        stampIn: {
+                            '0%': { transform: 'scale(1.5) rotate(-20deg)', opacity: '0' },
+                            '100%': { transform: 'scale(1) rotate(var(--r, -5deg))', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* BASE & TEXTURE */
+        body {
+            background-color: var(--color-sand, #F4EDE1);
+            color: var(--color-charcoal, #222222);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+        }
+
+        .topo-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 50 Q 25 30 50 50 T 100 50' fill='none' stroke='%234E6B5A' stroke-width='0.5' opacity='0.08'/%3E%3Cpath d='M0 70 Q 25 50 50 70 T 100 70' fill='none' stroke='%234E6B5A' stroke-width='0.5' opacity='0.08'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* ORGANIC SHAPES & SCRAPBOOKING */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            border: 2px solid rgba(34, 34, 34, 0.08);
+        }
+        
+        .organic-border-sm {
+            border-radius: 25px 3px 20px 4px / 4px 22px 3px 25px;
+        }
+
+        .paper-card {
+            background: #fff;
+            box-shadow: 
+                -2px 2px 0 0 rgba(78, 107, 90, 0.1),
+                0 15px 35px -5px rgba(34,34,34,0.1),
+                inset 0 0 40px rgba(244, 237, 225, 0.5);
+            position: relative;
+        }
+
+        .tape {
+            background-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            backdrop-filter: blur(2px);
+            border-left: 1px dashed rgba(0,0,0,0.1);
+            border-right: 1px dashed rgba(0,0,0,0.1);
+            height: 24px;
+            width: 80px;
+            position: absolute;
+            z-index: 20;
+        }
+
+        /* CUSTOM CONTROLS */
+        .radio-card-input:checked + .radio-card-label {
+            border-color: #D15A43;
+            background-color: rgba(209, 90, 67, 0.05);
+            transform: scale(0.98);
+        }
+        
+        .radio-card-input:checked + .radio-card-label .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .interest-chip-input:checked + .interest-chip-label {
+            background-color: #D15A43;
+            color: #fff;
+            border-color: #D15A43;
+            transform: rotate(-2deg) scale(1.05);
+            box-shadow: 0 4px 10px rgba(209, 90, 67, 0.3);
+        }
+
+        .analog-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: rgba(78, 107, 90, 0.2);
+            border-radius: 8px;
+            outline: none;
+            position: relative;
+        }
+
+        .analog-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #D15A43;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: 3px solid #F4EDE1;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .analog-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .notebook-textarea {
+            background-image: repeating-linear-gradient(transparent, transparent 31px, rgba(78, 107, 90, 0.15) 31px, rgba(78, 107, 90, 0.15) 32px);
+            line-height: 32px;
+            padding-top: 8px;
+            resize: none;
+        }
+
+        /* STEP NAVIGATION & ANIMATION */
+        .step-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .step-container.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .step-container.exit-left {
+            transform: translateX(-100px) rotate(-5deg) scale(0.9);
+            opacity: 0;
+        }
+
+        /* PROGRESS STAMPS */
+        .stamp-step {
+            filter: grayscale(1) opacity(0.4);
+            transition: all 0.4s ease;
+        }
+        .stamp-step.active {
+            filter: grayscale(0) opacity(1);
+            transform: scale(1.1) rotate(calc(var(--r) * 1.5));
+        }
+        .stamp-step.completed {
+            filter: grayscale(0) opacity(0.8);
+        }
+
+        /* LOADING CINEMATICS */
+        .path-draw {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+        }
+        .animate-draw {
+            animation: drawLine 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .loading-takeover {
+            clip-path: circle(0% at 50% 50%);
+            transition: clip-path 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .loading-takeover.active {
+            clip-path: circle(150% at 50% 50%);
+        }
+
+        /* Dynamic Vibe Backgrounds */
+        .vibe-bg {
+            position: fixed;
+            inset: 0;
+            opacity: 0;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.8s ease;
+            z-index: 1;
+            mix-blend-mode: overlay;
+        }
+        
+        /* Utility */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] topo-bg relative flex flex-col items-center justify-start section-wrapper">
+
+    <!-- OVERLAYS -->
+    <div class="noise-overlay"></div>
+    
+    <!-- DYNAMIC BACKGROUNDS (Triggered in Step 2) -->
+    <div id="vibe-bg-scenic" class="vibe-bg" style="background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=1600')"></div>
+    <div id="vibe-bg-forest" class="vibe-bg" style="background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80&w=1600')"></div>
+    <div id="vibe-bg-neon" class="vibe-bg" style="background-image: url('https://images.unsplash.com/photo-1572911242337-b4b0e5d1ecaa?auto=format&fit=crop&q=80&w=1600')"></div>
+
+    <!-- AMBIENT ELEMENTS -->
+    <svg class="fixed top-0 left-0 w-full h-[120vh] pointer-events-none z-0 opacity-40" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+        <path class="path-draw animate-draw" d="M -100 200 Q 300 150 400 400 T 800 600 Q 900 700 1100 500" fill="none" stroke="#D15A43" stroke-width="2" stroke-dasharray="10 15" stroke-linecap="round"></path>
+    </svg>
+
+    <div class="fixed top-20 left-10 w-48 animate-slow-float opacity-0 md:opacity-100 z-0 pointer-events-none" style="--r: -5deg;">
+        <div class="bg-white p-3 shadow-md rotate-[-5deg]">
+            <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&q=80&w=400" alt="Dog hanging out car window" class="w-full h-32 object-cover sepia-[0.2]">
+            <p class="font-caveat text-xl text-center mt-2 text-charcoal">Worth the detour.</p>
+        </div>
+        <div class="tape top-[-10px] left-1/2 -translate-x-1/2 -rotate-2"></div>
+    </div>
+
+    <!-- MAIN NAV / PROGRESS (Hidden on Step 0) -->
+    <nav id="stepper-nav" class="w-full max-w-5xl mx-auto px-4 py-8 z-40 relative flex justify-between items-center opacity-0 transition-opacity duration-700 pointer-events-none">
+        <div class="flex items-center space-x-2 bg-sand/80 backdrop-blur-sm p-2 organic-border-sm">
+            <i class="ph-fill ph-paw-print text-terracotta text-xl"></i>
+            <span class="font-kalam font-bold text-pine text-lg tracking-wide hidden md:block">RoadDoggs</span>
+        </div>
+        
+        <div class="flex space-x-4 md:space-x-12">
+            <!-- Stamp 1 -->
+            <div id="stamp-1" class="stamp-step flex flex-col items-center" style="--r: -4deg;">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full border-[3px] border-pine border-dashed flex items-center justify-center bg-sand text-pine relative">
+                    <span class="font-kalam font-bold text-lg md:text-xl">1</span>
+                    <i class="ph-fill ph-users absolute -bottom-2 -right-2 text-sm bg-sand rounded-full"></i>
+                </div>
+                <span class="font-nunito font-bold text-[10px] md:text-xs uppercase mt-2 text-charcoal/70 tracking-widest">The Crew</span>
+            </div>
+            <!-- Stamp 2 -->
+            <div id="stamp-2" class="stamp-step flex flex-col items-center" style="--r: 3deg;">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full border-[3px] border-pine border-dashed flex items-center justify-center bg-sand text-pine relative">
+                    <span class="font-kalam font-bold text-lg md:text-xl">2</span>
+                    <i class="ph-fill ph-compass absolute -bottom-2 -right-2 text-sm bg-sand rounded-full"></i>
+                </div>
+                <span class="font-nunito font-bold text-[10px] md:text-xs uppercase mt-2 text-charcoal/70 tracking-widest">The Vibe</span>
+            </div>
+            <!-- Stamp 3 -->
+            <div id="stamp-3" class="stamp-step flex flex-col items-center" style="--r: -2deg;">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full border-[3px] border-pine border-dashed flex items-center justify-center bg-sand text-pine relative">
+                    <span class="font-kalam font-bold text-lg md:text-xl">3</span>
+                    <i class="ph-fill ph-jeep absolute -bottom-2 -right-2 text-sm bg-sand rounded-full"></i>
+                </div>
+                <span class="font-nunito font-bold text-[10px] md:text-xs uppercase mt-2 text-charcoal/70 tracking-widest">The Rig</span>
+            </div>
+            <!-- Stamp 4 -->
+            <div id="stamp-4" class="stamp-step flex flex-col items-center" style="--r: 5deg;">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full border-[3px] border-pine border-dashed flex items-center justify-center bg-sand text-pine relative">
+                    <span class="font-kalam font-bold text-lg md:text-xl">4</span>
+                    <i class="ph-fill ph-brain absolute -bottom-2 -right-2 text-sm bg-sand rounded-full"></i>
+                </div>
+                <span class="font-nunito font-bold text-[10px] md:text-xs uppercase mt-2 text-charcoal/70 tracking-widest">The Brain</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- WRAPPER FORM INTERFACE -->
+    <main class="w-full max-w-4xl mx-auto px-4 pb-24 relative flex-grow flex items-center xl:mt-[-50px]">
+        
+        <div id="form-container" class="w-full relative">
+            
+            <!-- ================= STEP 0: INTRO ================= -->
+            <div id="step-0" class="step-container active flex flex-col items-center text-center mt-12 md:mt-24">
+                
+                <h1 class="font-playfair text-5xl md:text-7xl lg:text-8xl font-black text-charcoal leading-[0.9] tracking-tighter mb-6 relative z-10">
+                    LET'S BUILD YOUR<br>
+                    <span class="inline-block relative">
+                        <span class="relative z-10 italic text-pine">PERFECT ESCAPE.</span>
+                        <!-- Scribble Accent -->
+                        <svg class="absolute -bottom-2 md:-bottom-4 left-0 w-full h-4 md:h-6 text-terracotta z-0 animate-draw path-draw" viewBox="0 0 300 20" preserveAspectRatio="none">
+                            <path d="M 5,15 Q 80,5 150,15 T 295,5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                </h1>
+                
+                <p class="font-nunito text-lg md:text-2xl text-charcoal/70 font-semibold max-w-2xl px-4 z-10 leading-relaxed mb-12">
+                    A few quick questions and we'll map out routes that actually feel like you.
+                </p>
+
+                <button onclick="nextStep(1)" class="relative group bg-terracotta text-white font-nunito font-bold text-xl uppercase tracking-widest py-5 px-10 organic-border-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_10px_20px_rgba(209,90,67,0.3)] hover:shadow-[0_15px_30px_rgba(209,90,67,0.4)] z-20">
+                    Map Out My Route <i class="ph-bold ph-arrow-right inline-block group-hover:translate-x-2 transition-transform ml-2"></i>
+                    <!-- Inner Stamp Border -->
+                    <div class="absolute inset-1 border border-white/20 rounded-md pointer-events-none border-dashed border-2"></div>
+                </button>
+
+            </div>
+
+            <!-- ================= STEP 1: THE CREW ================= -->
+            <div id="step-1" class="step-container paper-card organic-border p-6 md:p-12 lg:p-16">
+                <!-- Tapes -->
+                <div class="tape -top-3 left-10 rotate-[-3deg]"></div>
+                <div class="tape bottom-20 -right-4 rotate-[85deg]"></div>
+                <div class="absolute -top-6 -right-6 text-mustard rotate-[15deg] animate-stamp">
+                    <i class="ph-fill ph-push-pin text-5xl shadow-sm rounded-full drop-shadow-md"></i>
+                </div>
+
+                <div class="max-w-3xl mx-auto relative">
+                    <!-- Headings -->
+                    <p class="font-caveat text-terracotta text-3xl md:text-4xl mb-2 rotate-[-2deg] opacity-90">First things first...</p>
+                    <h2 class="font-kalam font-bold text-4xl md:text-5xl text-charcoal mb-10 leading-none">Who's riding shotgun?</h2>
+
+                    <!-- Main Selection Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+                        <!-- Option: Solo -->
+                        <div class="relative">
+                            <input type="radio" name="crew_type" id="crew_solo" class="radio-card-input peer sr-only" value="solo" checked>
+                            <label for="crew_solo" class="radio-card-label block w-full bg-sand border-2 border-charcoal/10 organic-border-sm p-4 cursor-pointer transition-all hover:bg-white hover:shadow-md h-full relative group">
+                                <i class="ph-fill ph-user text-3xl text-pine mb-3 group-hover:scale-110 transition-transform"></i>
+                                <span class="block font-kalam font-bold text-2xl text-charcoal mb-1">Solo</span>
+                                <span class="block font-nunito text-xs text-charcoal/60 uppercase tracking-widest font-semibold">Lone Wolf</span>
+                                <div class="check-icon absolute top-3 right-3 text-terracotta opacity-0 transform scale-50 transition-all duration-300">
+                                    <i class="ph-bold ph-check-circle text-2xl"></i>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <!-- Option: Couple -->
+                        <div class="relative">
+                            <input type="radio" name="crew_type" id="crew_couple" class="radio-card-input peer sr-only" value="couple">
+                            <label for="crew_couple" class="radio-card-label block w-full bg-sand border-2 border-charcoal/10 organic-border-sm p-4 cursor-pointer transition-all hover:bg-white hover:shadow-md h-full relative group">
+                                <i class="ph-fill ph-users text-3xl text-pine mb-3 group-hover:scale-110 transition-transform"></i>
+                                <span class="block font-kalam font-bold text-2xl text-charcoal mb-1">Couple</span>
+                                <span class="block font-nunito text-xs text-charcoal/60 uppercase tracking-widest font-semibold">Dynamic Duo</span>
+                                <div class="check-icon absolute top-3 right-3 text-terracotta opacity-0 transform scale-50 transition-all duration-300">
+                                    <i class="ph-bold ph-check-circle text-2xl"></i>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Option: Family -->
+                        <div class="relative">
+                            <input type="radio" name="crew_type" id="crew_family" class="radio-card-input peer sr-only" value="family">
+                            <label for="crew_family" class="radio-card-label block w-full bg-sand border-2 border-charcoal/10 organic-border-sm p-4 cursor-pointer transition-all hover:bg-white hover:shadow-md h-full relative group">
+                                <i class="ph-fill ph-baby text-3xl text-pine mb-3 group-hover:scale-110 transition-transform"></i>
+                                <span class="block font-kalam font-bold text-2xl text-charcoal mb-1">Family</span>
+                                <span class="block font-nunito text-xs text-charcoal/60 uppercase tracking-widest font-semibold">The Whole Crew</span>
+                                <div class="check-icon absolute top-3 right-3 text-terracotta opacity-0 transform scale-50 transition-all duration-300">
+                                    <i class="ph-bold ph-check-circle text-2xl"></i>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Option: Friends -->
+                        <div class="relative">
+                            <input type="radio" name="crew_type" id="crew_friends" class="radio-card-input peer sr-only" value="friends">
+                            <label for="crew_friends" class="radio-card-label block w-full bg-sand border-2 border-charcoal/10 organic-border-sm p-4 cursor-pointer transition-all hover:bg-white hover:shadow-md h-full relative group">
+                                <i class="ph-fill ph-beer-bottle text-3xl text-pine mb-3 group-hover:scale-110 transition-transform"></i>
+                                <span class="block font-kalam font-bold text-2xl text-charcoal mb-1">Friends</span>
+                                <span class="block font-nunito text-xs text-charcoal/60 uppercase tracking-widest font-semibold">Chaos Protocol</span>
+                                <div class="check-icon absolute top-3 right-3 text-terracotta opacity-0 transform scale-50 transition-all duration-300">
+                                    <i class="ph-bold ph-check-circle text-2xl"></i>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Option: The Pack -->
+                        <div class="relative col-span-2 lg:col-span-1">
+                            <input type="radio" name="crew_type" id="crew_pack" class="radio-card-input peer sr-only" value="pack">
+                            <label for="crew_pack" class="radio-card-label block w-full bg-dust border-2 border-pine/30 organic-border-sm p-4 cursor-pointer transition-all hover:shadow-md h-full relative group overflow-hidden">
+                                <!-- Background footprint texture -->
+                                <i class="ph-fill ph-paw-print absolute -bottom-4 -right-2 text-6xl text-pine/10 rotate-[-15deg]"></i>
+                                <i class="ph-fill ph-paw-print text-3xl text-terracotta mb-3 group-hover:scale-110 transition-transform relative z-10"></i>
+                                <span class="block font-kalam font-bold text-2xl text-charcoal mb-1 relative z-10">The Pack</span>
+                                <span class="block font-nunito text-xs text-charcoal/60 uppercase tracking-widest font-semibold relative z-10">Dogs Required</span>
+                                <div class="check-icon absolute top-3 right-3 text-terracotta opacity-0 transform scale-50 transition-all duration-300 z-10">
+                                    <i class="ph-bold ph-check-circle text-2xl"></i>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Details Box (Steppers) -->
+                    <div class="border-t border-charcoal/10 pt-8 pb-4 relative">
+                        <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-white px-4 font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/40">Headcount</span>
+                        
+                        <div class="flex flex-col md:flex-row justify-between gap-6">
+                            
+                            <!-- Stepper: Adults -->
+                            <div class="flex items-center justify-between md:flex-col md:items-start flex-1 bg-sand/50 p-4 organic-border-sm border border-charcoal/5">
+                                <span class="font-kalam font-bold text-xl text-charcoal md:mb-2">Adults</span>
+                                <div class="flex items-center space-x-4 bg-white rounded-full p-1 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+                                    <button class="w-8 h-8 rounded-full bg-sand text-pine hover:bg-pine hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('adults', -1)">-</button>
+                                    <span id="count-adults" class="font-nunito font-bold w-4 text-center">2</span>
+                                    <button class="w-8 h-8 rounded-full bg-sand text-pine hover:bg-pine hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('adults', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Stepper: Kids -->
+                            <div class="flex items-center justify-between md:flex-col md:items-start flex-1 bg-sand/50 p-4 organic-border-sm border border-charcoal/5">
+                                <span class="font-kalam font-bold text-xl text-charcoal md:mb-2">Kids</span>
+                                <div class="flex items-center space-x-4 bg-white rounded-full p-1 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+                                    <button class="w-8 h-8 rounded-full bg-sand text-pine hover:bg-pine hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('kids', -1)">-</button>
+                                    <span id="count-kids" class="font-nunito font-bold w-4 text-center">0</span>
+                                    <button class="w-8 h-8 rounded-full bg-sand text-pine hover:bg-pine hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('kids', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Stepper: Pets -->
+                            <div class="flex items-center justify-between md:flex-col md:items-start flex-1 bg-dust/50 p-4 organic-border-sm border border-terracotta/20 relative">
+                                <p class="absolute -top-8 right-0 font-caveat text-terracotta text-lg rotate-3 hidden md:block w-32 leading-tight">Every good route deserves a co-pilot.</p>
+                                <span class="font-kalam font-bold text-xl text-charcoal md:mb-2 flex items-center gap-2"><i class="ph-fill ph-dog text-terracotta"></i> Dogs</span>
+                                <div class="flex items-center space-x-4 bg-white rounded-full p-1 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+                                    <button class="w-8 h-8 rounded-full bg-sand text-terracotta hover:bg-terracotta hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('pets', -1)">-</button>
+                                    <span id="count-pets" class="font-nunito font-bold w-4 text-center text-terracotta">1</span>
+                                    <button class="w-8 h-8 rounded-full bg-sand text-terracotta hover:bg-terracotta hover:text-white transition-colors flex items-center justify-center font-bold" onclick="updateCount('pets', 1)">+</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Next Button -->
+                    <div class="mt-10 flex justify-end">
+                        <button onclick="nextStep(2)" class="text-terracotta font-nunito font-bold uppercase tracking-widest flex items-center hover:text-pine transition-colors group">
+                            Next: The Vibe <i class="ph-bold ph-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= STEP 2: THE VIBE ================= -->
+            <div id="step-2" class="step-container paper-card organic-border p-6 md:p-12 lg:p-16">
+                 <!-- Tapes -->
+                 <div class="tape -top-3 right-1/4 rotate-[5deg]"></div>
+                 <div class="tape bottom-4 -left-6 rotate-[90deg] h-32"></div>
+
+                 <!-- Polaroid Mock Accent -->
+                 <div class="absolute -right-10 -top-10 w-32 md:w-48 bg-white p-2 shadow-lg float-slow rotate-[6deg] opacity-0 md:opacity-100 z-10 pointer-events-none transition-transform">
+                     <div class="w-full h-24 mb-2 bg-charcoal/10 overflow-hidden relative">
+                         <img id="vibe-polaroid-img" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=400" alt="Vibe" class="w-full h-full object-cover seipa-[0.3]">
+                     </div>
+                     <span class="font-caveat text-xl text-charcoal text-center block">Yeah, this is it.</span>
+                 </div>
+
+                <div class="max-w-3xl mx-auto relative z-20">
+                    <h2 class="font-kalam font-bold text-4xl md:text-5xl text-charcoal mb-4 leading-none">What kind of road feels right?</h2>
+                    <p class="font-nunito text-charcoal/60 font-semibold mb-8">Select as many as you want. We'll mix the perfect playlist of stops.</p>
+
+                    <!-- Chips Container -->
+                    <div class="flex flex-wrap gap-3 md:gap-4 mb-16">
+                        <!-- Chip Gen -->
+                        <script>
+                            const vibes = [
+                                { id: 'scenic', label: 'Scenic Chaser', bg: 'scenic' },
+                                { id: 'food', label: 'Local Diners', bg: 'neon' },
+                                { id: 'hidden', label: 'Hidden Gems', bg: 'forest' },
+                                { id: 'camp', label: 'Campfire Drifter', bg: 'forest' },
+                                { id: 'weird', label: 'Weird Roadside Stops', bg: 'neon' },
+                                { id: 'parks', label: 'National Parks', bg: 'scenic' },
+                                { id: 'dog', label: 'Dog-Friendly Everything', bg: 'forest' },
+                                { id: 'tiny', label: 'Tiny-Town Explorer', bg: 'scenic' },
+                                { id: 'offgrid', label: 'Off-Grid', bg: 'forest' }
+                            ];
+                            
+                            vibes.forEach(v => {
+                                document.write(`
+                                    <div class="relative">
+                                        <input type="checkbox" id="vibe_${v.id}" class="interest-chip-input peer sr-only" data-bg="${v.bg}">
+                                        <label for="vibe_${v.id}" class="interest-chip-label inline-block font-kalam font-bold text-xl px-5 py-2 border-2 border-charcoal/20 rounded-full cursor-pointer text-charcoal hover:border-pine hover:text-pine transition-all bg-white shadow-sm select-none">
+                                            ${v.label}
+                                        </label>
+                                    </div>
+                                `);
+                            });
+                        </script>
+                    </div>
+
+                    <p class="font-caveat text-terracotta text-2xl rotate-[-2deg] mb-8 lg:absolute bottom-0 left-0">No wrong answers. Bad roads make good stories.</p>
+
+                    <div class="mt-10 flex justify-between items-center">
+                        <button onclick="prevStep(1)" class="text-charcoal/40 hover:text-charcoal font-nunito font-bold uppercase tracking-widest text-sm transition-colors group flex items-center">
+                            <i class="ph-bold ph-arrow-left mr-2 group-hover:-translate-x-1 transition-transform"></i> Back
+                        </button>
+                        <button onclick="nextStep(3)" class="text-terracotta border-b-2 border-terracotta pb-1 font-nunito font-bold uppercase tracking-widest flex items-center hover:text-pine hover:border-pine transition-colors group">
+                            Next: The Rig <i class="ph-bold ph-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+             <!-- ================= STEP 3: THE RIG ================= -->
+             <div id="step-3" class="step-container paper-card organic-border p-6 md:p-12 lg:p-16">
+                <!-- Tapes -->
+                <div class="tape -top-2 left-1/2 -translate-x-1/2 rotate-[-1deg]"></div>
+
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="font-kalam font-bold text-4xl md:text-5xl text-charcoal mb-10 leading-none">What are we rolling in?</h2>
+
+                    <!-- Vehicles -->
+                    <div class="flex gap-4 overflow-x-auto pb-6 hide-scrollbar snap-x mb-8">
+                        
+                        <!-- Vehicle Item -->
+                        <div class="relative snap-center flex-shrink-0 w-32 md:w-40">
+                            <input type="radio" name="rig_type" id="rig_car" class="radio-card-input peer sr-only" checked>
+                            <label for="rig_car" class="radio-card-label flex flex-col items-center p-4 bg-sand border-2 border-transparent organic-border-sm cursor-pointer transition-all hover:bg-white text-charcoal/60 peer-checked:text-terracotta text-center h-full">
+                                <i class="ph-fill ph-car text-5xl mb-3"></i>
+                                <span class="font-kalam font-bold text-xl">Car</span>
+                            </label>
+                        </div>
+                        <div class="relative snap-center flex-shrink-0 w-32 md:w-40">
+                            <input type="radio" name="rig_type" id="rig_ev" class="radio-card-input peer sr-only">
+                            <label for="rig_ev" class="radio-card-label flex flex-col items-center p-4 bg-sand border-2 border-transparent organic-border-sm cursor-pointer transition-all hover:bg-white text-charcoal/60 peer-checked:text-terracotta text-center h-full">
+                                <i class="ph-fill ph-ev-station text-5xl mb-3"></i>
+                                <span class="font-kalam font-bold text-xl">EV</span>
+                            </label>
+                        </div>
+                        <div class="relative snap-center flex-shrink-0 w-32 md:w-40">
+                            <input type="radio" name="rig_type" id="rig_rv" class="radio-card-input peer sr-only">
+                            <label for="rig_rv" class="radio-card-label flex flex-col items-center p-4 bg-sand border-2 border-transparent organic-border-sm cursor-pointer transition-all hover:bg-white text-charcoal/60 peer-checked:text-terracotta text-center h-full">
+                                <i class="ph-fill ph-van text-5xl mb-3"></i>
+                                <span class="font-kalam font-bold text-xl">RV</span>
+                            </label>
+                        </div>
+                        <div class="relative snap-center flex-shrink-0 w-32 md:w-40">
+                            <input type="radio" name="rig_type" id="rig_moto" class="radio-card-input peer sr-only">
+                            <label for="rig_rv" class="radio-card-label flex flex-col items-center p-4 bg-sand border-2 border-transparent organic-border-sm cursor-pointer transition-all hover:bg-white text-charcoal/60 peer-checked:text-terracotta text-center h-full">
+                                <i class="ph-fill ph-motorcycle text-5xl mb-3"></i>
+                                <span class="font-kalam font-bold text-xl">Moto</span>
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="space-y-12 pl-4 border-l-2 border-pine/20 border-dashed relative">
+                        <i class="ph-fill ph-map-pin absolute -left-[17px] -top-2 text-3xl text-pine bg-white rounded-full"></i>
+                        
+                        <div class="relative">
+                            <div class="flex justify-between font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50 mb-4">
+                                <span>Direct</span>
+                                <span class="text-terracotta">Scenic Route</span>
+                            </div>
+                            <input type="range" min="1" max="100" value="75" class="analog-slider" id="slider-pace">
+                        </div>
+
+                        <div class="relative">
+                            <!-- Hidden dog graphic -->
+                            <i class="ph-fill ph-paw-print absolute -right-8 -top-6 text-2xl text-mustard/40 rotate-[25deg]"></i>
+                            <div class="flex justify-between font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50 mb-4">
+                                <span>Power Through</span>
+                                <span>Lots of Stops (Dogs)</span>
+                            </div>
+                            <input type="range" min="1" max="100" value="80" class="analog-slider" id="slider-stops">
+                            <p class="font-caveat text-sm md:text-lg text-pine absolute -bottom-8 right-0 text-right w-full">More snack stops if the crew gets restless.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-16 flex justify-between items-center">
+                        <button onclick="prevStep(2)" class="text-charcoal/40 hover:text-charcoal font-nunito font-bold uppercase tracking-widest text-sm transition-colors group flex items-center">
+                            <i class="ph-bold ph-arrow-left mr-2 group-hover:-translate-x-1 transition-transform"></i> Back
+                        </button>
+                        <button onclick="nextStep(4)" class="text-terracotta border-b-2 border-terracotta pb-1 font-nunito font-bold uppercase tracking-widest flex items-center hover:text-pine hover:border-pine transition-colors group">
+                            Next: The Brain <i class="ph-bold ph-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+             <!-- ================= STEP 4: THE BRAIN ================= -->
+             <div id="step-4" class="step-container relative p-2 md:p-8">
+                <!-- Stacked Paper Effect underneath -->
+                <div class="absolute inset-0 bg-white shadow-xl organic-border origin-bottom-left rotate-[-2deg]"></div>
+                <div class="absolute inset-0 bg-sand shadow-sm organic-border-sm origin-bottom-right rotate-[1deg]"></div>
+                
+                <div class="relative bg-white p-6 md:p-12 h-full min-h-[500px] border border-charcoal/5">
+                    
+                    <div class="tape -top-4 left-1/3 rotate-[-2deg] opacity-70"></div>
+                    <div class="tape top-1/2 -right-6 rotate-[90deg] opacity-60"></div>
+
+                    <h2 class="font-kalam font-bold text-4xl md:text-5xl text-pine mb-4 leading-none relative z-10">Tell the co-pilot what you're chasing.</h2>
+                    <p class="font-nunito font-semibold text-charcoal/60 mb-6 relative z-10 hidden md:block">Describe it like you're talking to a friend. We'll handle the logistics.</p>
+
+                    <!-- Text Area Canvas -->
+                    <div class="relative h-[250px] w-full mt-4">
+                        <!-- Floating Prompt Hint -->
+                        <div class="absolute top-4 left-4 z-0 pointer-events-none w-full">
+                            <span id="typewriter-hint" class="font-caveat text-3xl text-charcoal/30 block">Plan a moody Pacific Northwest route with diners and rainy forest stops...</span>
+                        </div>
+                        
+                        <textarea class="notebook-textarea w-full h-full bg-transparent border-0 focus:ring-0 text-2xl font-kalam text-charcoal absolute top-0 left-0 z-10 p-4 pt-[10px]" oninput="checkTextArea(this)"></textarea>
+                    </div>
+
+                    <div class="mt-8 flex justify-between items-end border-t border-charcoal/10 pt-6">
+                        <button onclick="prevStep(3)" class="text-charcoal/40 hover:text-charcoal font-nunito font-bold uppercase tracking-widest text-sm transition-colors group flex items-center mb-2">
+                            <i class="ph-bold ph-arrow-left mr-2 group-hover:-translate-x-1 transition-transform"></i> Back
+                        </button>
+                        
+                        <button onclick="submitJourney()" class="relative group bg-pine text-white font-nunito font-bold text-xl uppercase tracking-widest py-4 px-8 organic-border-sm hover:scale-[1.02] active:scale-[0.98] transition-all overflow-hidden shadow-lg hover:shadow-xl">
+                            <span class="relative z-10 flex items-center gap-2">Map It Out <i class="ph-bold ph-magic-wand"></i></span>
+                            <div class="absolute inset-0 bg-terracotta translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-0"></div>
+                            <!-- Inner Border -->
+                            <div class="absolute inset-1 border border-white/20 rounded-md pointer-events-none relative z-10"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ================= LOADING SEQUENCE ================= -->
+    <div id="loading-screen" class="fixed inset-0 bg-offblack z-[100] loading-takeover flex flex-col items-center justify-center overflow-hidden">
+        
+        <!-- Tactical Dark UI Map Overlay -->
+        <div class="absolute inset-0 opacity-20">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                    </pattern>
+                </defs>
+                <rect width="100" height="100" fill="url(#grid)" />
+                <!-- Random glowing routes -->
+                <path d="M 10,90 Q 30,50 50,40 T 90,20" fill="none" stroke="#D15A43" stroke-width="0.3" stroke-linecap="round" class="animate-draw" />
+                <path d="M 20,80 Q 40,60 45,30 T 80,10" fill="none" stroke="#E1B55A" stroke-width="0.1" stroke-linecap="round" class="animate-draw" style="animation-delay: 1s;" />
+            </svg>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+            
+            <!-- Dog Loading Animation (Simple SVG rotate) -->
+            <div class="relative w-24 h-24 mb-8">
+                <svg viewBox="0 0 100 100" class="w-full h-full animate-[spin_4s_linear_infinite]">
+                    <path id="loadCurve" d="M 10, 50 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" fill="transparent"></path>
+                    <text width="500" class="font-nunito font-bold text-[14px] text-mustard tracking-[8px] uppercase">
+                        <textPath href="#loadCurve" startOffset="0%">Generating Route • </textPath>
+                        <textPath href="#loadCurve" startOffset="50%">Generating Route • </textPath>
+                    </text>
+                </svg>
+                <i class="ph-fill ph-dog absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl text-white"></i>
+            </div>
+
+            <div class="h-12 overflow-hidden text-center">
+                <h3 id="loading-text" class="font-playfair font-bold text-3xl md:text-5xl text-sand italic transition-all duration-300 transform translate-y-0">
+                    Finding the good stuff...
+                </h3>
+            </div>
+            
+            <!-- Tactical coordinates -->
+            <p class="font-nunito text-xs text-white/30 uppercase tracking-[0.3em] font-mono mt-8">Sys_Coord: 39.7392° N, 104.9903° W</p>
+        </div>
+    </div>
+
+
+    <script>
+        // FORM & WIZARD LOGIC
+        let currentStep = 0;
+        const totalSteps = 4;
+        const nav = document.getElementById('stepper-nav');
+
+        function nextStep(step) {
+            if (step > currentStep) {
+                // Exit current step to left
+                const currEl = document.getElementById(`step-${currentStep}`);
+                currEl.classList.remove('active');
+                currEl.classList.add('exit-left');
+                
+                // Optional: after timeout, reset exit-left so it can re-enter from right later
+                setTimeout(() => {
+                    currEl.style.display = 'none';
+                }, 600);
+
+                // Enter new step
+                const nextEl = document.getElementById(`step-${step}`);
+                nextEl.style.display = 'block';
+                // Trigger reflow
+                void nextEl.offsetWidth;
+                nextEl.classList.remove('exit-left');
+                nextEl.classList.add('active');
+
+                currentStep = step;
+                updateStepper();
+            }
+        }
+
+        function prevStep(step) {
+            if (step < currentStep) {
+                // Current goes away (fade out/scale down)
+                const currEl = document.getElementById(`step-${currentStep}`);
+                currEl.classList.remove('active');
+
+                // Prev comes back
+                const prevEl = document.getElementById(`step-${step}`);
+                prevEl.style.display = 'block';
+                void prevEl.offsetWidth;
+                prevEl.classList.remove('exit-left');
+                prevEl.classList.add('active');
+
+                currentStep = step;
+                updateStepper();
+            }
+        }
+
+        function updateStepper() {
+            if (currentStep > 0) {
+                nav.classList.remove('opacity-0', 'pointer-events-none');
+                nav.classList.add('opacity-100');
+            } else {
+                nav.classList.add('opacity-0', 'pointer-events-none');
+                nav.classList.remove('opacity-100');
+            }
+
+            // Update Stamps
+            for(let i=1; i<=totalSteps; i++) {
+                const stamp = document.getElementById(`stamp-${i}`);
+                if (stamp) {
+                    if (i === currentStep) {
+                        stamp.classList.add('active');
+                        stamp.classList.remove('completed');
+                    } else if (i < currentStep) {
+                        stamp.classList.remove('active');
+                        stamp.classList.add('completed');
+                    } else {
+                        stamp.classList.remove('active', 'completed');
+                    }
+                }
+            }
+        }
+
+        // STEPPER COUNTER (Adults, Kids, Pets)
+        function updateCount(id, delta) {
+            const el = document.getElementById(`count-${id}`);
+            let val = parseInt(el.innerText);
+            val += delta;
+            if(val < 0) val = 0;
+            // Pets logic string
+            if(id === 'pets' && val > 0) el.classList.add('text-terracotta');
+            if(id === 'pets' && val === 0) el.classList.remove('text-terracotta');
+            el.innerText = val;
+        }
+
+        // VIBE CHECKBOX BACKGROUND TRIGGER
+        const checkboxes = document.querySelectorAll('.interest-chip-input');
+        const polaroidImg = document.getElementById('vibe-polaroid-img');
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                // Background overlay logic
+                const bgType = e.target.getAttribute('data-bg');
+                document.querySelectorAll('.vibe-bg').forEach(bg => bg.style.opacity = '0');
+                if (e.target.checked) {
+                    const targetBg = document.getElementById(`vibe-bg-${bgType}`);
+                    if (targetBg) targetBg.style.opacity = '0.3';
+                    
+                    // Update polaroid mockup visually
+                    const imgUrls = {
+                        scenic: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=400',
+                        forest: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80&w=400',
+                        neon: 'https://images.unsplash.com/photo-1572911242337-b4b0e5d1ecaa?auto=format&fit=crop&q=80&w=400'
+                    };
+                    if (imgUrls[bgType]) polaroidImg.src = imgUrls[bgType];
+                }
+            });
+        });
+
+        // HIDE TEXTAREA HINT ON INPUT
+        function checkTextArea(el) {
+            const hint = document.getElementById('typewriter-hint');
+            if(el.value.length > 0) {
+                hint.style.opacity = '0';
+            } else {
+                hint.style.opacity = '1';
+            }
+        }
+
+        // TYPEWRITER HINT ROTATION (Step 4)
+        const hints = [
+            "Plan a moody Pacific Northwest route with diners and rainy forest stops...",
+            "I want weird roadside attractions and dog-friendly motels...",
+            "Map out a desert route that feels like an A24 movie...",
+            "Build me a slow coastal drive with hidden beaches..."
+        ];
+        let hIndex = 0;
+        setInterval(() => {
+            const hintEl = document.getElementById('typewriter-hint');
+            if(hintEl && hintEl.style.opacity !== '0') {
+                hintEl.style.opacity = 0;
+                setTimeout(() => {
+                    hIndex = (hIndex + 1) % hints.length;
+                    hintEl.innerText = hints[hIndex];
+                    hintEl.style.opacity = 1;
+                }, 500);
+            }
+        }, 4000);
+
+        // FINAL SUBMISSION SEQUENCE
+        function submitJourney() {
+            const loadingScreen = document.getElementById('loading-screen');
+            loadingScreen.classList.add('active');
+            
+            const txtEl = document.getElementById('loading-text');
+            const phrases = [
+                "Finding the good stuff...",
+                "Checking spots worth the detour...",
+                "Rolling the windows down...",
+                "Looking for hidden gems...",
+                "Making sure the co-pilot approves..."
+            ];
+            let pIndex = 0;
+            
+            const cycle = setInterval(() => {
+                txtEl.style.opacity = 0;
+                txtEl.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    pIndex = (pIndex + 1) % phrases.length;
+                    txtEl.innerText = phrases[pIndex];
+                    txtEl.style.opacity = 1;
+                    txtEl.style.transform = 'translateY(0)';
+                }, 400);
+            }, 2500);
+            
+            // Auto complete demo
+            setTimeout(() => {
+                clearInterval(cycle);
+                txtEl.innerText = "Route Found. Let's Ride.";
+                // Redirect logic would go here
+            }, 10000);
+        }
+    </script>
+</body>
+</html>

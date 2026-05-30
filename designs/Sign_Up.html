@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Sign Up</title>
+    
+    <!-- Fonts: Kalam (Headers), Nunito (Body), Caveat (Notes) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        sand: '#F4EDE1',
+                        charcoal: '#222222',
+                        dust: '#FBF9F6', // Lighter sand for paper elements
+                    },
+                    fontFamily: {
+                        kalam: ['Kalam', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        caveat: ['Caveat', 'cursive'],
+                    },
+                    boxShadow: {
+                        'paper': '0 10px 40px -10px rgba(34, 34, 34, 0.1), 0 2px 10px -2px rgba(34, 34, 34, 0.05)',
+                        'polaroid': '4px 6px 15px rgba(0, 0, 0, 0.1), 1px 1px 3px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Vibe & Texture */
+        body {
+            background-color: #F4EDE1;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Analog Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+        }
+
+        /* Topographical Background */
+        .topo-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 50 Q 25 30 50 50 T 100 50' fill='none' stroke='%234E6B5A' stroke-width='0.5' opacity='0.1'/%3E%3Cpath d='M0 70 Q 25 50 50 70 T 100 70' fill='none' stroke='%234E6B5A' stroke-width='0.5' opacity='0.1'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* Organic Form Borders */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            border: 2px solid rgba(34, 34, 34, 0.08);
+        }
+
+        .organic-border-sm {
+            border-radius: 25px 3px 20px 4px / 4px 22px 3px 25px;
+        }
+
+        /* Scrapbook Tape */
+        .tape {
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            backdrop-filter: blur(2px);
+            border-left: 1px dashed rgba(0,0,0,0.1);
+            border-right: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        /* Polaroid Hover Effect */
+        .polaroid {
+            background: #fff;
+            padding: 12px 12px 40px 12px;
+            box-shadow: var(--shadow-polaroid);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        div:hover > .polaroid {
+            transform: translateY(-8px) scale(1.02) rotate(var(--hover-r, 0deg));
+            box-shadow: 8px 15px 25px rgba(0,0,0,0.15);
+            z-index: 30;
+        }
+
+        /* Inputs */
+        .analog-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(34, 34, 34, 0.15);
+            transition: border-color 0.3s ease;
+        }
+        .analog-input:focus {
+            outline: none;
+            border-bottom-color: #D15A43; /* Terracotta */
+        }
+        
+        /* Custom Radio Buttons / Chips */
+        .vibe-chip input:checked + div {
+            border-color: #D15A43;
+            background-color: rgba(209, 90, 67, 0.05);
+            color: #D15A43;
+        }
+        .vibe-chip input:checked + div i {
+            color: #D15A43;
+        }
+
+        /* Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(var(--r)); }
+            50% { transform: translateY(-10px) rotate(calc(var(--r) + 1deg)); }
+        }
+        @keyframes drawLine {
+            from { stroke-dashoffset: 2000; }
+            to { stroke-dashoffset: 0; }
+        }
+        .anim-float-slow {
+            animation: floatSlow 8s ease-in-out infinite;
+        }
+        .anim-float-fast {
+            animation: floatSlow 5s ease-in-out infinite;
+            animation-delay: -2s;
+        }
+        .path-draw {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: drawLine 6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        /* Loading State */
+        .btn-loading .btn-text { opacity: 0; }
+        .btn-loading .btn-loader { display: flex; }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        .spin-stamp { animation: spinSlow 15s linear infinite; }
+    </style>
+</head>
+<body class="font-nunito text-charcoal min-h-[100dvh] flex flex-col md:flex-row antialiased relative">
+
+    <!-- Global Noise Overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- LEFT SIDE: Emotional Collage (Hidden on small mobile, visible tablet/desktop) -->
+    <aside class="relative hidden md:flex w-full md:w-1/2 lg:w-[55%] topo-bg overflow-hidden bg-sand border-r border-charcoal/10 items-center justify-center min-h-[50vh] md:min-h-screen z-10 p-8">
+        
+        <!-- Animated Route SVG Background line -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40" viewBox="0 0 800 1000" preserveAspectRatio="none">
+            <path class="path-draw" d="M -50,100 C 200,300 150,600 400,500 C 650,400 700,800 900,900" 
+                  fill="none" stroke="#E1B55A" stroke-width="4" stroke-dasharray="16 16" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Collage Canvas -->
+        <div class="relative w-full max-w-lg h-[600px]">
+
+            <!-- Element 1: Vintage Motel Sign -->
+            <div class="absolute top-10 left-0 anim-float-slow" style="--r: -6deg; z-index: 10; --hover-r: -2deg;">
+                <div class="w-12 h-6 tape absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+                <div class="polaroid w-52">
+                    <img src="https://images.unsplash.com/photo-1547593480-bcf8a3bae300?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Vintage neon motel sign at dusk" class="w-full h-48 object-cover filter contrast-[1.1] sepia-[0.2]">
+                    <p class="font-caveat text-xl text-center mt-3 text-pine leading-none">Cheap rates.<br>Good vibes.</p>
+                </div>
+            </div>
+
+            <!-- Element 2: The Main Highway Shot (Large) -->
+            <div class="absolute top-1/4 right-0 anim-float-fast" style="--r: 4deg; z-index: 5; --hover-r: 6deg;">
+                <div class="w-16 h-6 tape absolute -top-3 right-10 rotate-6 z-20"></div>
+                <div class="w-16 h-6 tape absolute -bottom-3 left-10 -rotate-12 z-20"></div>
+                <div class="polaroid w-72 lg:w-80 border-4 border-white pb-[60px] relative">
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80" alt="Long empty desert highway" class="w-full h-72 object-cover">
+                    <div class="absolute bottom-4 left-4 flex gap-2 items-center">
+                        <i class="ph-fill ph-paw-print text-terracotta text-2xl"></i>
+                        <span class="font-kalam text-lg text-charcoal/80">Middle of nowhere</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Element 3: The Campfire/Dog Shot -->
+            <div class="absolute -bottom-8 left-1/4 anim-float-slow" style="--r: -12deg; z-index: 15; --hover-r: -8deg;">
+                <!-- Good Dog Energy Badge over this photo -->
+                <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-sand/90 backdrop-blur-sm border-2 border-dashed border-mustard text-mustard flex items-center justify-center rotate-[15deg] shadow-lg z-30 transform hover:scale-110 transition-transform">
+                    <svg viewBox="0 0 100 100" class="w-full h-full spin-stamp absolute inset-0">
+                        <path id="curve-badge" d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" fill="transparent"/>
+                        <text width="500" class="font-sans font-bold text-[12px] tracking-[3px] uppercase">
+                            <textPath href="#curve-badge" startOffset="0%">Good Dog Energy * </textPath>
+                        </text>
+                    </svg>
+                    <i class="ph-fill ph-bone text-2xl"></i>
+                </div>
+
+                <div class="polaroid w-48 bg-dust">
+                    <img src="https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=500&q=80" alt="Campfire in the woods" class="w-full h-40 object-cover filter saturate-[0.8]">
+                    <p class="font-caveat text-terracotta text-2xl text-center mt-3 transform -rotate-2">Night 3.</p>
+                </div>
+            </div>
+
+            <!-- Hand-drawn floating arrows/notes -->
+            <div class="absolute top-1/2 left-[10%] -translate-y-1/2 -rotate-12 z-20">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D15A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-1">
+                    <path d="M5 9l6 6 6-6"/>
+                </svg>
+                <span class="font-caveat text-xl text-terracotta block">let's go.</span>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- RIGHT SIDE: The Form Journal Page -->
+    <main class="w-full md:w-1/2 lg:w-[45%] bg-sand flex items-center justify-center p-6 md:p-12 lg:p-16 relative z-20 min-h-[100dvh]">
+        
+        <!-- Subtle mobile-only background texture -->
+        <div class="absolute inset-0 md:hidden topo-bg opacity-30 pointer-events-none"></div>
+
+        <!-- The Paper Container -->
+        <div class="w-full max-w-lg bg-dust/90 backdrop-blur-md p-8 md:p-10 lg:p-12 organic-border shadow-paper relative">
+            
+            <!-- Logo area inside form -->
+            <div class="flex items-center gap-3 mb-8">
+                <div class="relative w-10 h-10 bg-pine organic-border-sm flex items-center justify-center text-sand transform -rotate-3">
+                    <i class="ph-fill ph-paw-print text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="font-kalam text-2xl text-pine font-bold leading-none tracking-wide">RoadDoggs</h2>
+                    <span class="font-nunito text-[10px] uppercase tracking-widest font-bold text-charcoal/40">Your Copilot. For Good Times.</span>
+                </div>
+            </div>
+
+            <!-- Form Headers -->
+            <div class="mb-10 relative">
+                <!-- Decorative Pin -->
+                <i class="ph-fill ph-push-pin absolute -top-4 -right-2 text-3xl text-mustard rotate-[25deg] filter drop-shadow-sm pointer-events-none"></i>
+                
+                <h1 class="font-kalam text-[2.75rem] leading-[1.1] text-charcoal font-bold mb-3">
+                    Let's map out something <span class="text-terracotta inline-block transform -rotate-2">wild.</span>
+                </h1>
+                <p class="font-nunito font-semibold text-charcoal/60 text-lg leading-snug pr-4">
+                    RoadDoggs builds personalized routes, hidden finds, and unforgettable detours in minutes.
+                </p>
+            </div>
+
+            <!-- Form Strategy -->
+            <form id="signupForm" class="space-y-6 relative" onsubmit="handleSignup(event)">
+                
+                <!-- Name & Email (Row on slightly larger screens) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="relative group">
+                        <label for="name" class="block font-nunito font-bold text-xs uppercase tracking-widest text-pine mb-1">First Name</label>
+                        <input type="text" id="name" required placeholder="Charlie" class="analog-input w-full py-2 px-1 text-lg text-charcoal placeholder:text-charcoal/30">
+                    </div>
+                    <div class="relative group">
+                        <label for="email" class="block font-nunito font-bold text-xs uppercase tracking-widest text-pine mb-1">Email Address</label>
+                        <input type="email" id="email" required placeholder="roamer@example.com" class="analog-input w-full py-2 px-1 text-lg text-charcoal placeholder:text-charcoal/30">
+                    </div>
+                </div>
+
+                <!-- Password Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-2">
+                    <div class="relative group">
+                        <label for="password" class="block font-nunito font-bold text-xs uppercase tracking-widest text-pine mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" required placeholder="••••••••" class="analog-input w-full py-2 px-1 text-lg text-charcoal placeholder:text-charcoal/30 tracking-widest">
+                            <i class="ph ph-lock-key absolute right-1 top-1/2 -translate-y-1/2 text-charcoal/30"></i>
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <label for="confirm" class="block font-nunito font-bold text-xs uppercase tracking-widest text-pine mb-1">Confirm</label>
+                        <input type="password" id="confirm" required placeholder="••••••••" class="analog-input w-full py-2 px-1 text-lg text-charcoal placeholder:text-charcoal/30 tracking-widest">
+                    </div>
+                </div>
+
+                <!-- Vibe Selector (Micro-interaction density) -->
+                <div class="pt-4 border-t border-charcoal/10 border-dashed relative">
+                    <span class="absolute -top-3 right-0 bg-dust px-2 font-caveat text-xl text-terracotta -rotate-3">just for the algorithm</span>
+                    <label class="block font-nunito font-bold text-[13px] uppercase tracking-widest text-charcoal/70 mb-3">What kind of traveler are you?</label>
+                    <div class="flex flex-wrap gap-2">
+                        
+                        <label class="vibe-chip cursor-pointer">
+                            <input type="radio" name="vibe" value="scenic" class="hidden peer" checked>
+                            <div class="px-3 py-1.5 border-2 border-charcoal/15 rounded-full font-nunito font-bold text-sm text-charcoal/60 hover:border-charcoal/30 transition-colors flex items-center gap-1.5">
+                                <i class="ph-bold ph-mountains text-charcoal/40"></i> Scenic Chaser
+                            </div>
+                        </label>
+                        
+                        <label class="vibe-chip cursor-pointer">
+                            <input type="radio" name="vibe" value="campfire" class="hidden peer">
+                            <div class="px-3 py-1.5 border-2 border-charcoal/15 rounded-full font-nunito font-bold text-sm text-charcoal/60 hover:border-charcoal/30 transition-colors flex items-center gap-1.5">
+                                <i class="ph-bold ph-campfire text-charcoal/40"></i> Campfire Drifter
+                            </div>
+                        </label>
+
+                        <label class="vibe-chip cursor-pointer">
+                            <input type="radio" name="vibe" value="tiny-town" class="hidden peer">
+                            <div class="px-3 py-1.5 border-2 border-charcoal/15 rounded-full font-nunito font-bold text-sm text-charcoal/60 hover:border-charcoal/30 transition-colors flex items-center gap-1.5">
+                                <i class="ph-bold ph-storefront text-charcoal/40"></i> Tiny-Town Explorer
+                            </div>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="pt-6 relative">
+                    <button id="submitBtn" type="submit" class="w-full bg-terracotta text-white font-nunito font-bold tracking-widest uppercase text-[15px] py-4 rounded-[12px] flex items-center justify-center space-x-3 relative overflow-hidden group transition-transform duration-300 hover:scale-[0.98] shadow-md hover:bg-[#c24c36]">
+                        
+                        <!-- Inner dashed border to look like a ticket/stamp -->
+                        <div class="absolute inset-1 border border-dashed border-white/30 rounded-[8px] pointer-events-none"></div>
+                        
+                        <span class="btn-text flex items-center gap-2 relative z-10 transition-opacity">
+                            Start The Journey <i class="ph-bold ph-arrow-right"></i>
+                        </span>
+
+                        <span class="btn-loader hidden items-center gap-2 relative z-10 text-sand font-kalam lowercase font-normal text-xl">
+                            Packing the trunk...
+                        </span>
+                    </button>
+                    <!-- Small hand note -->
+                    <span class="absolute -bottom-6 right-2 font-caveat text-xl text-pine rotate-[-4deg]">
+                        dogs ride free.
+                    </span>
+                </div>
+
+                <!-- Divider -->
+                <div class="py-4 relative flex items-center justify-center">
+                    <div class="absolute w-full border-t border-charcoal/10"></div>
+                    <span class="bg-dust relative px-4 font-nunito font-bold text-[11px] uppercase tracking-widest text-charcoal/40">Or Use Your Keys</span>
+                </div>
+
+                <!-- Social Logins -->
+                <div class="grid grid-cols-2 gap-3 pb-2">
+                    <button type="button" class="w-full bg-transparent border-2 border-charcoal/10 hover:border-pine/40 hover:bg-white text-charcoal font-nunito font-bold py-2.5 px-4 rounded-[10px] flex items-center justify-center gap-2 transition-all text-sm">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                        Google
+                    </button>
+                    <button type="button" class="w-full bg-transparent border-2 border-charcoal/10 hover:border-pine/40 hover:bg-white text-charcoal font-nunito font-bold py-2.5 px-4 rounded-[10px] flex items-center justify-center gap-2 transition-all text-sm">
+                        <i class="ph-fill ph-apple-logo text-lg"></i>
+                        Apple
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Link to Login -->
+            <p class="mt-8 text-center font-nunito font-semibold text-charcoal/60 text-sm">
+                Already riding with us? 
+                <a href="#" class="text-pine font-bold hover:text-terracotta underline decoration-2 underline-offset-4 decoration-pine/30 transition-colors pointer-cursor" rel="nofollow">Head back to camp.</a>
+            </p>
+
+        </div>
+    </main>
+
+    <!-- Client-Side JS mimicking interaction states -->
+    <script>
+        function handleSignup(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const form = document.getElementById('signupForm');
+            
+            // Physical button push simulation
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => { btn.style.transform = 'scale(1)'; }, 100);
+
+            // Trigger loading state
+            btn.classList.add('btn-loading');
+            
+            // Simulate API Call
+            setTimeout(() => {
+                btn.classList.remove('btn-loading');
+                btn.classList.replace('bg-terracotta', 'bg-pine');
+                btn.innerHTML = `<span class="flex items-center gap-2 font-kalam text-xl font-normal lowercase tracking-wide"><i class="ph-bold ph-check"></i> Welcome to the pack.</span>`;
+                
+                // Reset styling after success
+                setTimeout(() => {
+                    form.reset();
+                    btn.classList.replace('bg-pine', 'bg-terracotta');
+                    btn.innerHTML = `
+                        <div class="absolute inset-1 border border-dashed border-white/30 rounded-[8px] pointer-events-none"></div>
+                        <span class="btn-text flex items-center gap-2 relative z-10 transition-opacity uppercase font-nunito text-[15px] font-bold tracking-widest">
+                            Start The Journey <i class="ph-bold ph-arrow-right"></i>
+                        </span>
+                        <span class="btn-loader hidden items-center gap-2 relative z-10 text-sand font-kalam lowercase font-normal text-xl">
+                            Packing the trunk...
+                        </span>
+                    `;
+                }, 3000);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Scrapbook Memory</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600;1,800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        sand: '#F4EDE1',
+                        charcoal: '#222222',
+                        paper: '#FAF9F5',
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'], // Used for cinematic headers
+                        kalam: ['Kalam', 'cursive'],             // Brand playful headers
+                        nunito: ['Nunito', 'sans-serif'],        // Technical/Body
+                        caveat: ['Caveat', 'cursive'],           // Handwriting
+                    },
+                    screens: {
+                        'xs': '475px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==============================================================
+           AESTHETIC DNA: Analog Scrapbook, Cinematic Memory, Tactile
+           UI PARADIGM: 3-Pane Asymmetric Layout (Nav / Canvas / Map)
+           PALETTE: Faded Sand, Pine, Terracotta, Mustard, Charcoal
+        ============================================================== */
+
+        :root {
+            --noise-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            --topo-url: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.1'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        body {
+            background-color: theme('colors.sand');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Ambient Textures */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: var(--noise-url);
+            opacity: 0.05;
+            z-index: 50;
+            mix-blend-mode: multiply;
+        }
+        
+        .bg-topo {
+            background-image: var(--topo-url);
+            background-size: 250px;
+        }
+
+        /* Materiality & Organic Shapes */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        }
+        .organic-border-alt {
+            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+        }
+
+        /* Tape Element Simulator */
+        .tape {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+            position: absolute;
+            border-radius: 2px 4px 1px 3px;
+        }
+        .tape-mask {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Polaroid Treatment */
+        .polaroid {
+            background: theme('colors.paper');
+            padding: 1rem 1rem 3.5rem 1rem;
+            position: relative;
+            box-shadow: 0 15px 35px -10px rgba(0,0,0,0.15), 0 5px 15px -5px rgba(0,0,0,0.05);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .polaroid:hover {
+            transform: scale(1.02) rotate(calc(var(--r, 0deg) * -0.5)) translateY(-5px);
+            z-index: 30;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        /* Torn Edge Divider */
+        .torn-edge {
+            mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            mask-size: cover;
+            mask-position: bottom;
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' viewBox='0 0 1200 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-23.84v-74Z' opacity='.5'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'/%3E%3C/svg%3E");
+            -webkit-mask-size: cover;
+            -webkit-mask-position: bottom;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-8px) rotate(calc(var(--r, 0deg) + 2deg)); }
+        }
+        .animate-float {
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes drawRoute {
+            to { stroke-dashoffset: 0; }
+        }
+        .route-path {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: drawRoute 6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes staggerFadeUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .stagger-in {
+            opacity: 0;
+            animation: staggerFadeUp 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+            animation-delay: calc(var(--idx) * 120ms);
+        }
+
+        /* Hide Scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Gradient text hack for Map Canvas */
+        .text-glow { text-shadow: 0 0 20px rgba(225, 181, 90, 0.4); }
+
+    </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-sand">
+
+    <!-- Global Noise -->
+    <div class="bg-noise"></div>
+
+    <main class="grid grid-cols-1 xl:grid-cols-12 min-h-[100dvh] relative">
+        
+        <!-- ==========================================
+             LEFT RAIL: Journey Index (Desktop Only)
+             ========================================== -->
+        <aside class="hidden xl:flex col-span-2 fixed top-0 left-0 h-screen w-[16.666667%] flex-col justify-between py-10 px-8 z-40 border-r border-charcoal/10 bg-sand/80 backdrop-blur-md">
+            <!-- Brand Lockup -->
+            <div>
+                <div class="flex items-center gap-2 mb-16 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+                    <i class="ph-fill ph-paw-print text-xl text-terracotta"></i>
+                    <span class="font-kalam font-bold text-xl tracking-tight">roaddoggs</span>
+                </div>
+                
+                <h3 class="font-nunito text-xs font-bold uppercase tracking-[0.2em] text-charcoal/40 mb-6">Memory Archive</h3>
+                
+                <nav class="space-y-6">
+                    <!-- Nav Items with 'Taped' active state -->
+                    <div class="relative group cursor-pointer">
+                        <div class="hidden group-hover:block absolute -left-4 top-1/2 -translate-y-1/2 w-2 h-8 bg-terracotta/20 tape tape-mask -rotate-3"></div>
+                        <p class="font-playfair font-bold text-lg text-charcoal group-hover:text-terracotta transition-colors">The Reveal</p>
+                    </div>
+                    <div class="relative group cursor-pointer">
+                        <p class="font-playfair font-bold text-lg text-charcoal/60 group-hover:text-terracotta transition-colors">Day 1: The Coast</p>
+                    </div>
+                    <div class="relative group cursor-pointer">
+                        <p class="font-playfair font-bold text-lg text-charcoal/60 group-hover:text-terracotta transition-colors">Day 2: The Fog Stretch</p>
+                    </div>
+                    <div class="relative group cursor-pointer">
+                        <p class="font-playfair font-bold text-lg text-charcoal/60 group-hover:text-terracotta transition-colors">Day 3: Diner Country</p>
+                    </div>
+                    <div class="relative group cursor-pointer mt-8 pt-6 border-t border-charcoal/10">
+                        <p class="font-kalam text-lg text-pine hover:scale-105 origin-left transition-transform flex items-center gap-2">
+                            <i class="ph-duotone ph-book-open"></i> Trip Insights
+                        </p>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="font-caveat text-xl text-charcoal/60 rotate-[-2deg]">
+                "One extremely questionable motel."
+            </div>
+        </aside>
+
+        <!-- ==========================================
+             CENTER CANVAS: Scrapbook Feed
+             ========================================== -->
+        <article class="col-span-1 xl:col-span-6 xl:col-start-3 min-h-screen bg-topo relative z-10 pb-32">
+            
+            <!-- Mobile Header / Nav Trigger -->
+            <div class="xl:hidden sticky top-0 bg-sand/90 backdrop-blur-md border-b border-charcoal/10 p-4 flex justify-between items-center z-50">
+                <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-paw-print text-lg text-terracotta"></i>
+                    <span class="font-kalam font-bold text-lg tracking-tight">roaddoggs menu</span>
+                </div>
+                <button class="w-10 h-10 bg-paper organic-border shadow-sm flex items-center justify-center text-charcoal">
+                    <i class="ph-bold ph-map-trifold"></i>
+                </button>
+            </div>
+
+            <!-- Hero Memory Reveal -->
+            <section class="min-h-[85vh] flex flex-col items-center justify-center text-center p-8 relative overflow-hidden">
+                <!-- Atmospheric elements -->
+                <div class="absolute top-[20%] left-[10%] w-64 h-64 bg-terracotta/5 rounded-full blur-[80px]"></div>
+                <div class="absolute bottom-[20%] right-[10%] w-80 h-80 bg-pine/5 rounded-full blur-[100px]"></div>
+                
+                <div class="relative z-10 stagger-in" style="--idx: 1;">
+                    <div class="inline-flex items-center justify-center gap-2 px-4 py-1.5 border border-charcoal/20 bg-paper text-charcoal font-nunito font-bold text-xs uppercase tracking-widest organic-border mb-8 shadow-sm">
+                        <i class="ph-duotone ph-calendar-blank"></i> Sept 14 - 19, 2023
+                    </div>
+                    
+                    <h1 class="font-playfair font-black text-6xl md:text-8xl tracking-tighter text-charcoal leading-[0.85] mb-6 relative">
+                        THE RAINY<br>
+                        <span class="text-pine italic relative inline-block">
+                            COAST RUN
+                            <!-- Hand drawn underline -->
+                            <svg class="absolute w-[120%] h-6 -bottom-2 -left-[10%] stroke-mustard -rotate-2" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                <path d="M0,15 Q50,0 100,10" fill="none" stroke-width="2.5" stroke-linecap="round"></path>
+                            </svg>
+                        </span>
+                    </h1>
+                    
+                    <p class="font-nunito text-lg text-charcoal/70 max-w-md mx-auto font-medium">
+                        1,284 miles. 6 days. 14 stops.<br>One extremely questionable motel.
+                    </p>
+                </div>
+
+                <!-- Floating intro photo -->
+                <div class="absolute -bottom-16 right-4 md:right-12 z-20 stagger-in animate-float hover:z-50" style="--idx: 3; --r: 6deg;">
+                    <div class="tape tape-mask w-20 h-6 -top-2 left-1/2 -translate-x-1/2 rotate-2 z-10"></div>
+                    <div class="polaroid w-48 shadow-2xl" style="--r: 6deg;">
+                        <img src="https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?auto=format&fit=crop&w=600&q=80" alt="Dog looking out truck window" class="w-full h-auto grayscale-[20%] sepia-[10%]">
+                        <p class="font-caveat text-xl text-center mt-3 text-charcoal/80 rotate-[-1deg]">The crew was ready.</p>
+                        <!-- Co-pilot Stamp -->
+                        <div class="absolute -bottom-4 -right-4 w-16 h-16 bg-transparent border-2 border-terracotta rounded-full flex flex-col items-center justify-center transform rotate-12 opacity-80 mix-blend-multiply pointer-events-none">
+                            <i class="ph-fill ph-paw-print text-terracotta text-lg mb-0.5"></i>
+                            <span class="font-nunito font-extrabold text-[7px] uppercase tracking-widest text-terracotta text-center leading-none">Vibe<br>Check</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter Divider -->
+            <div class="w-full h-12 bg-charcoal torn-edge mb-8 opacity-90"></div>
+
+            <!-- Chapter 1: The Coast -->
+            <section class="px-6 md:px-12 py-16 relative">
+                <!-- Chapter Header -->
+                <div class="flex flex-col items-start mb-16 stagger-in" style="--idx: 0;">
+                    <span class="font-nunito font-bold text-xs uppercase tracking-[0.2em] text-charcoal/40 mb-2 border-b border-charcoal/20 pb-1">Chapter 01</span>
+                    <h2 class="font-playfair font-black text-5xl text-charcoal mb-4">THE COAST</h2>
+                    
+                    <!-- AI Insight Note -->
+                    <div class="bg-mustard/90 p-4 organic-border shadow-md max-w-sm rotate-1 relative mt-2">
+                        <div class="absolute -top-3 left-6 w-3 h-3 bg-red-800/80 rounded-full shadow-inner z-10"></div> <!-- Push pin -->
+                        <p class="font-caveat text-2xl text-charcoal/90 leading-tight">
+                            "You spent way longer in these coastal towns than planned. The pacing here was perfect."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Scrapbook Spread Layout (Asymmetric Chaos) -->
+                <div class="relative w-full h-[800px] mb-20">
+                    
+                    <!-- Main Image (Left aligned) -->
+                    <div class="absolute top-0 left-0 w-[65%] z-10 stagger-in" style="--idx: 2; --r: -2deg;">
+                        <div class="polaroid" style="--r: -2deg; padding-bottom: 4rem;">
+                            <div class="tape tape-mask w-32 h-8 -top-3 left-4 -rotate-2 z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1691516318977-0595229520f0?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Foggy coastal highway" class="w-full h-[400px] object-cover contrast-125 sepia-[5%]">
+                            <div class="absolute bottom-6 left-6 font-kalam font-bold text-xl text-charcoal bg-white/50 backdrop-blur-sm px-3 py-1 organic-border rotate-2">Highway 101</div>
+                            <p class="absolute bottom-4 right-6 font-caveat text-2xl text-charcoal/60 -rotate-3">This sunset felt entirely fake.</p>
+                        </div>
+                    </div>
+
+                    <!-- Overlapping Minor Image (Right aligned) -->
+                    <div class="absolute top-[300px] right-[5%] w-[45%] z-20 hover:z-40 stagger-in" style="--idx: 3; --r: 4deg;">
+                        <div class="polaroid" style="--r: 4deg;">
+                            <div class="tape tape-mask w-16 h-6 -top-2 right-10 rotate-4 z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=600&q=80" alt="Coffee and mapping route" class="w-full aspect-square object-cover sepia-[20%] brightness-90">
+                            <p class="font-caveat text-xl text-center mt-3 text-charcoal/80">Gas station coffee hit different.</p>
+                        </div>
+                    </div>
+
+                    <!-- Torn Map Fragment -->
+                    <div class="absolute bottom-[50px] left-[10%] w-[40%] z-0 bg-paper p-2 shadow-inner border border-charcoal/10 organic-border-alt opacity-90 -rotate-6">
+                        <div class="bg-topo w-full h-48 opacity-40 mix-blend-multiply"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg width="150" height="100" viewBox="0 0 150 100" fill="none" class="stroke-terracotta">
+                                <path d="M10,80 Q40,60 70,70 T130,20" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6"></path>
+                                <circle cx="10" cy="80" r="4" fill="#D15A43"></circle>
+                                <circle cx="130" cy="20" r="4" fill="#D15A43"></circle>
+                            </svg>
+                        </div>
+                        <p class="font-nunito font-bold text-[10px] uppercase text-charcoal/50 text-center mt-2">Detour Route B</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Memory Highlight Feature -->
+            <section class="px-4 md:px-8 py-12 w-full my-12">
+                <div class="bg-charcoal text-sand p-8 md:p-12 organic-border relative overflow-hidden shadow-2xl">
+                    <div class="absolute inset-0 bg-noise opacity-20 hover:opacity-[0.15] transition-opacity mix-blend-overlay"></div>
+                    
+                    <!-- Top tape -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-12 bg-sand/10 backdrop-blur-md tape-mask rotate-1"></div>
+
+                    <div class="relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <span class="inline-flex items-center gap-1 bg-terracotta text-sand font-kalam font-bold px-3 py-1 text-sm uppercase tracking-widest organic-border shadow-sm mb-6 rotate-[-2deg]">
+                                <i class="ph-fill ph-star"></i> Highlight Moment
+                            </span>
+                            <h3 class="font-playfair font-black text-4xl md:text-5xl mb-4 leading-none">THE DOG BEACH AT DAWN</h3>
+                            <p class="font-nunito text-sand/80 text-lg mb-6">Nobody else was there. Just freezing fog, driftwood, and a co-pilot losing his mind over seagulls.</p>
+                            
+                            <!-- AI comment layered in -->
+                            <div class="border-l-2 border-mustard pl-4 ml-2">
+                                <p class="font-caveat text-2xl text-mustard/90">"You marked this stop as 'Perfect'. Data agrees."</p>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full aspect-[4/3] organic-border-alt overflow-hidden border border-white/10 shadow-lg group">
+                            <img src="https://images.unsplash.com/photo-1508802153073-e549b30d1ac0?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGRvZyUyMG9uJTIwYmVhY2h8ZW58MHx8MHx8fDA%3D" alt="Dog running on foggy beach" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 sepia-[10%]">
+                            <div class="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm px-3 py-2 organic-border text-sand font-kalam text-sm flex items-center gap-2">
+                                <i class="ph-fill ph-play-circle text-mustard"></i> Play 3s Video
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter 2: The Fog Stretch -->
+            <section class="px-6 md:px-12 py-16 relative border-t-2 border-dashed border-charcoal/20">
+                <!-- Decorative push pin -->
+                <div class="absolute -top-3 left-1/2 w-6 h-6 bg-charcoal rounded-full shadow-md flex items-center justify-center z-10">
+                    <div class="w-1.5 h-1.5 bg-sand rounded-full"></div>
+                </div>
+
+                <div class="flex justify-between items-end mb-12 stagger-in" style="--idx: 0;">
+                    <div>
+                        <span class="font-nunito font-bold text-xs uppercase tracking-[0.2em] text-charcoal/40 mb-2 block">Chapter 02</span>
+                        <h2 class="font-playfair font-black text-5xl text-charcoal">THE FOG STRETCH</h2>
+                    </div>
+                    <div class="hidden md:flex bg-paper p-3 organic-border-alt shadow-sm border border-charcoal/10 rotate-3">
+                        <p class="font-caveat text-xl text-charcoal text-center leading-tight">Rain rating: 10/10<br>Visibility: Nope</p>
+                    </div>
+                </div>
+
+                <!-- Masonry-ish messy grid -->
+                <div class="grid grid-cols-2 gap-4 md:gap-8 relative">
+                    <div class="col-span-1 stagger-in" style="--idx: 1; --r: 2deg;">
+                        <div class="polaroid" style="--r: 2deg;">
+                            <img src="https://images.unsplash.com/photo-1701280736402-72f9f1ce875d?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Mist over pine forest road" class="w-full aspect-[3/4] object-cover filter contrast-125 saturate-50">
+                            <p class="font-caveat text-lg mt-2 text-center text-charcoal/80">Spooky vibes.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-span-1 grid grid-rows-2 gap-4 md:gap-8">
+                        <div class="row-span-1 stagger-in" style="--idx: 2; --r: -3deg;">
+                            <!-- Coffee receipt analog simulation -->
+                            <div class="bg-[#Fdfbf2] p-4 text-center border-l-4 border-l-terracotta border-r border-y border-charcoal/5 shadow-md relative transform rotate-[-3deg] hover:rotate-0 transition-transform">
+                                <p class="font-nunito text-xs uppercase tracking-widest text-charcoal/40 mb-2 border-b border-charcoal/10 pb-2 border-dashed">Pine Ridge Diner</p>
+                                <h4 class="font-playfair font-black text-2xl text-charcoal mb-1">Black Coffee (x3)</h4>
+                                <p class="font-caveat text-xl text-terracotta">Required for survival.</p>
+                            </div>
+                        </div>
+                        <div class="row-span-1 stagger-in" style="--idx: 3; --r: 1deg;">
+                             <div class="polaroid" style="--r: 1deg; padding-bottom: 2rem;">
+                                <img src="https://images.unsplash.com/46/sh3y2u5PSaKq8c4LxB3B_submission-photo-4.jpg?ixlib=rb-4.1.0" alt="Vintage motel sign in fog" class="w-full aspect-[4/3] object-cover mix-blend-multiply opacity-90">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- End of Trip Stats block -->
+             <section class="px-6 md:px-12 py-12 mb-20">
+                <div class="border-2 border-charcoal p-8 relative">
+                    <div class="absolute -top-4 left-6 bg-sand px-4 font-kalam font-bold text-xl text-charcoal italic">Trip Diagnostics</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                        <div class="space-y-1">
+                            <p class="font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50">Total Miles</p>
+                            <p class="font-playfair font-black text-3xl">1,284</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50">Dog Popsicle Stops</p>
+                            <p class="font-playfair font-black text-3xl text-pine">4</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50">Scenic Detours</p>
+                            <p class="font-playfair font-black text-3xl text-terracotta">7</p>
+                        </div>
+                        <div class="space-y-1 relative">
+                            <div class="absolute inset-0 bg-mustard/20 organic-border -z-10 scale-125 rotate-3"></div>
+                            <p class="font-nunito font-bold text-xs uppercase tracking-widest text-charcoal/50">Vibe Score</p>
+                            <p class="font-kalam font-bold text-3xl text-charcoal">Immaculate</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </article>
+
+        <!-- ==========================================
+             RIGHT PANEL: Cinematic Memory Map (Desktop)
+             ========================================== -->
+        <aside class="hidden xl:flex col-span-4 fixed right-0 top-0 h-screen w-[33.333333%] bg-[#1c1c1a] border-l border-white/5 z-30 flex-col overflow-hidden shadow-[-20px_0_40px_rgba(0,0,0,0.3)]">
+            
+            <!-- Map Texture Background -->
+            <div class="absolute inset-0 z-0 bg-noise mix-blend-overlay opacity-30"></div>
+            <div class="absolute inset-0 z-0 opacity-10" style="background-image: var(--topo-url); background-size: 300px; filter: invert(1);"></div>
+            
+            <!-- Lighting effects -->
+            <div class="absolute top-0 right-0 w-full h-[50vh] bg-gradient-to-b from-mustard/10 to-transparent mix-blend-color-dodge pointer-events-none"></div>
+
+            <!-- Map UI Overlay -->
+            <div class="relative z-10 w-full h-full flex flex-col justify-between">
+                
+                <!-- Status header -->
+                <div class="p-6 flex justify-between items-start pointer-events-none">
+                    <div class="bg-black/60 backdrop-blur-md px-3 py-1.5 border border-white/10 organic-border text-[10px] font-nunito font-bold text-white/60 uppercase tracking-widest flex items-center gap-2 pointer-events-auto">
+                        <i class="ph-fill ph-film-strip text-mustard"></i> Memory Playback Mode
+                    </div>
+                    <button class="w-10 h-10 bg-black/40 border border-white/10 rounded-full flex items-center justify-center text-white/50 hover:bg-white/10 transition-colors pointer-events-auto">
+                        <i class="ph-bold ph-share-network"></i>
+                    </button>
+                </div>
+
+                <!-- Center Active Route Visual -->
+                <div class="flex-1 relative w-full flex items-center justify-center pointer-events-none p-8">
+                    
+                    <!-- SVG Route -->
+                    <svg class="w-full h-full overflow-visible drop-shadow-[0_0_15px_rgba(225,185,90,0.3)]" viewBox="0 0 300 400">
+                        <!-- Background route outline (dim) -->
+                        <path d="M50,350 Q80,250 150,200 T250,50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="4" stroke-linecap="round"></path>
+                        
+                        <!-- Drawing Route -->
+                        <path d="M50,350 Q80,250 150,200 T250,50" fill="none" stroke="#E1B55A" stroke-width="3" stroke-linecap="round" class="route-path"></path>
+                        
+                        <!-- Stops / Memories -->
+                        <!-- Start -->
+                        <g transform="translate(50, 350)">
+                            <circle cx="0" cy="0" r="4" fill="#4E6B5A"></circle>
+                            <text x="10" y="4" class="font-nunito font-bold text-[8px] fill-white/50 uppercase tracking-widest">Start: Coastal City</text>
+                        </g>
+
+                        <!-- Middle Waypoint (Hoverable interaction simulation) -->
+                        <g transform="translate(150, 200)" class="group pointer-events-auto cursor-pointer">
+                            <circle cx="0" cy="0" r="12" fill="none" stroke="#D15A43" stroke-width="1" class="animate-pulse"></circle>
+                            <circle cx="0" cy="0" r="5" fill="#D15A43"></circle>
+                            
+                            <!-- Interactive Popup bubble -->
+                            <g class="opacity-0 group-hover:opacity-100 transition-opacity" transform="translate(15, -15)">
+                                <rect x="0" y="-30" width="100" height="40" rx="4" fill="#F4EDE1" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.5))"></rect>
+                                <text x="10" y="-16" class="font-kalam font-bold text-[10px] fill-charcoal">Dog Beach</text>
+                                <text x="10" y="-5" class="font-caveat text-[9px] fill-charcoal/60">Memory pinned here.</text>
+                            </g>
+                        </g>
+
+                        <!-- End -->
+                        <g transform="translate(250, 50)">
+                            <path d="M0 -15 C6 -15 10 -10 10 -4 C10 4 0 15 0 15 C0 15 -10 4 -10 -4 C-10 -10 -6 -15 0 -15 Z" fill="#D15A43"></path>
+                            <circle cx="0" cy="-6" r="3" fill="#1A1A1A"></circle>
+                            <text x="-15" y="25" class="font-nunito font-bold text-[8px] fill-terracotta uppercase tracking-widest text-center" text-anchor="middle">End Checkpoint</text>
+                        </g>
+                    </svg>
+
+                    <!-- Floating Ambient Data -->
+                    <div class="absolute bottom-20 left-10 text-white/30 font-nunito text-[10px] uppercase tracking-[0.2em] space-y-1 pointer-events-none">
+                        <p>Elev: <span class="text-white/70">4,204 ft</span></p>
+                        <p>Pace: <span class="text-white/70 text-glow">Extremely Chill</span></p>
+                    </div>
+                </div>
+
+                <!-- Footer Scrub Bar Console -->
+                <div class="bg-black/80 backdrop-blur-xl border-t border-white/10 p-6 z-20 pointer-events-auto">
+                    
+                    <p class="font-nunito text-[10px] text-white/50 font-bold uppercase tracking-[0.2em] mb-3">Memory Scrub</p>
+                    
+                    <div class="flex items-center gap-4">
+                        <button class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-white hover:bg-white hover:text-black transition-colors shrink-0">
+                            <i class="ph-fill ph-play"></i>
+                        </button>
+                        
+                        <div class="flex-1 h-1 bg-white/10 relative rounded-full">
+                            <!-- Scrub track -->
+                            <div class="absolute left-0 top-0 h-full w-[60%] bg-mustard rounded-full shadow-[0_0_10px_rgba(225,181,90,0.5)]"></div>
+                            <!-- Handle -->
+                            <div class="absolute left-[60%] top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-full shadow-lg border-2 border-charcoal"></div>
+                        </div>
+
+                        <span class="font-nunito font-bold text-xs text-white/70 tabular-nums">Day 3</span>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-white/10 flex justify-between items-center">
+                        <p class="font-caveat text-xl text-white/80">"You should do this one again someday."</p>
+                        <i class="ph-duotone ph-book-open text-white/40"></i>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Sticky Action (Save / Replay) -->
+        <div class="xl:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] z-50 pointer-events-none flex justify-center">
+            <button class="pointer-events-auto w-full max-w-sm bg-charcoal text-sand font-playfair font-black text-xl py-4 rounded-full shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] border border-charcoal/80 flex items-center justify-center gap-2 hover:bg-black hover:scale-[0.98] transition-all active:scale-95">
+                <i class="ph-fill ph-film-strip text-mustard"></i> View Full Recap Map
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Simple script to trigger the staggered entry animations when elements scroll into view
+        // Simulating the dynamic 'unfolding' of a physical scrapbook
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            // Initially pause all stagger-in items that aren't in the hero
+            document.querySelectorAll('section:not(:first-of-type) .stagger-in').forEach(el => {
+                el.style.animationPlayState = 'paused';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

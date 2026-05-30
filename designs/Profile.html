@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadDoggs - Profile & Preferences</title>
+    <!-- 
+      aesthetic_dna: Vintage Field Journal, Passport Dossier, Tactile Settings
+      ui_paradigm: 3-column asymmetric split (Nav / Canvas / Live Readout)
+      palette_choice: Sand, Pine, Terracotta, Mustard, Charcoal
+    -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        sand: '#F4EDE1',
+                        mustard: '#E1B55A',
+                        charcoal: '#222222',
+                        terracotta: '#D15A43',
+                        paper: '#FAF9F5',
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        kalam: ['Kalam', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        caveat: ['Caveat', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==============================================================
+           CORE ARCHITECTURE & TEXTURES
+        ============================================================== */
+        :root {
+            --noise-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            --topo-url: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.1'/%3E%3Cpath d='M10 30c20 0 40 20 60 20s40-20 60-20 40 20 60 20' stroke='%23222222' stroke-width='0.4' fill='none' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        body {
+            background-color: theme('colors.sand');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: var(--noise-url);
+            opacity: 0.04;
+            z-index: 50;
+            mix-blend-mode: multiply;
+        }
+
+        .bg-topo {
+            background-image: var(--topo-url);
+            background-size: 300px;
+        }
+
+        /* ==============================================================
+           STRUCTURAL SHAPES & MATERIALITY
+        ============================================================== */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        }
+        .organic-border-alt {
+            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+        }
+        .input-organic {
+            border-radius: 8px 3px 6px 2px / 2px 7px 4px 5px;
+        }
+
+        .tape {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+            position: absolute;
+            border-radius: 2px 4px 1px 3px;
+        }
+        .tape-mask {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* ==============================================================
+           FORM CONTROLS (Toggles & Sliders)
+        ============================================================== */
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: theme('colors.pine');
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: theme('colors.pine');
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            transform: translateX(100%);
+            border-color: white;
+        }
+        .toggle-label {
+            width: 3rem;
+            height: 1.5rem;
+            background-color: theme('colors.charcoal/20');
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .toggle-label:after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-color: theme('colors.paper');
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: theme('colors.terracotta');
+            cursor: pointer;
+            margin-top: -10px; 
+            border: 3px solid theme('colors.paper');
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(0.9);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: theme('colors.charcoal/10');
+            border-radius: 3px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* ==============================================================
+           ANIMATIONS & STAGGER
+        ============================================================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-5px) rotate(calc(var(--r, 0deg) + 1deg)); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes paper-in {
+            0% { opacity: 0; transform: translateY(20px) rotate(-1deg); }
+            100% { opacity: 1; transform: translateY(0) rotate(0); }
+        }
+        .stagger-in > * {
+            opacity: 0;
+            animation: paper-in 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: calc(var(--idx) * 100ms);
+        }
+        
+        .chip {
+            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .chip:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .chip.active {
+            background-color: theme('colors.pine');
+            color: theme('colors.paper');
+            border-color: theme('colors.pine');
+        }
+
+        /* Scrollbar hiding for clean UI */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] font-nunito relative selection:bg-mustard/40 selection:text-charcoal flex flex-col">
+
+    <!-- Global Textures -->
+    <div class="bg-noise"></div>
+    <div class="fixed inset-0 bg-topo opacity-30 mix-blend-multiply pointer-events-none z-0"></div>
+
+    <!-- Main Container Layout -->
+    <div class="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 flex-1">
+        
+        <!-- ==========================================
+             LEFT RAIL: NAVIGATION (Visible Desktop)
+        =========================================== -->
+        <aside class="hidden lg:block lg:col-span-3">
+            <div class="sticky top-12 stagger-in" style="--idx:0;">
+                <div class="mb-10">
+                    <h2 class="font-playfair font-black text-3xl tracking-tighter text-charcoal flex items-center gap-2">
+                        <i class="ph-fill ph-steering-wheel text-terracotta"></i>
+                        Settings
+                    </h2>
+                    <p class="font-caveat text-xl text-charcoal/60 -mt-1 ml-10 transform -rotate-2">Tuning the engine.</p>
+                </div>
+
+                <nav class="space-y-4 font-kalam text-lg">
+                    <!-- Active Item -->
+                    <div class="relative group cursor-pointer inline-block w-full">
+                        <div class="absolute -left-4 top-1/2 -translate-y-1/2 w-2 h-6 bg-terracotta/40 tape tape-mask -rotate-6"></div>
+                        <a href="#" class="block px-4 py-2 text-terracotta font-bold transition-all relative z-10 bg-white/20 organic-border-alt" rel="nofollow">
+                            Travel Preferences
+                        </a>
+                    </div>
+                    
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all" rel="nofollow">Identity & Account</a>
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all flex items-center justify-between" rel="nofollow">
+                        Co-Pilot Brain <i class="ph-duotone ph-sparkle text-mustard"></i>
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all" rel="nofollow">Vehicle & Fuel</a>
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all flex items-center gap-2" rel="nofollow">
+                        <i class="ph-fill ph-paw-print"></i> Pet & Crew
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all" rel="nofollow">Offline Maps</a>
+                    <a href="#" class="block px-4 py-2 text-charcoal/70 hover:text-charcoal hover:bg-white/10 organic-border border border-transparent transition-all" rel="nofollow">Appearance</a>
+                </nav>
+
+                <div class="mt-16 ml-4 animate-float" style="--r: 3deg;">
+                    <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/dog.svg" class="w-16 opacity-10 filter sepia contrast-200" alt="Dog sketch">
+                    <p class="font-caveat text-xl text-pine mt-2 rotate-3">Happy crew, happy route.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==========================================
+             MAIN CANVAS: SETTINGS PANELS
+        =========================================== -->
+        <main class="lg:col-span-6 pb-24 lg:pb-0">
+            
+            <!-- Mobile Navigation (Dropdown/Scrolling) -->
+            <div class="lg:hidden mb-8 overflow-x-auto pb-4 flex gap-3 snap-x no-scrollbar">
+                <button class="snap-start shrink-0 bg-terracotta text-paper px-5 py-2 font-kalam font-bold organic-border shadow-md">Preferences</button>
+                <button class="snap-start shrink-0 bg-paper/50 backdrop-blur-sm border-2 border-charcoal/10 px-5 py-2 font-kalam text-charcoal organic-border-alt">Co-Pilot</button>
+                <button class="snap-start shrink-0 bg-paper/50 backdrop-blur-sm border-2 border-charcoal/10 px-5 py-2 font-kalam text-charcoal organic-border-alt">Crew</button>
+                <button class="snap-start shrink-0 bg-paper/50 backdrop-blur-sm border-2 border-charcoal/10 px-5 py-2 font-kalam text-charcoal organic-border-alt">Vehicle</button>
+            </div>
+
+            <!-- Page Title -->
+            <header class="mb-12 stagger-in relative" style="--idx:1;">
+                <h1 class="font-playfair font-black text-5xl md:text-7xl text-charcoal uppercase tracking-tighter leading-none">
+                    Your Road<br>Profile
+                </h1>
+                <p class="font-caveat text-3xl mt-4 text-terracotta -rotate-2 ml-4 relative z-10">
+                    "Every traveler leaves patterns behind."
+                </p>
+                
+                <!-- Ambient graphic -->
+                <svg class="absolute -top-10 right-0 w-32 h-32 text-mustard/20 -rotate-12 pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </header>
+
+            <div class="space-y-12 stagger-in" style="--idx:2;">
+                
+                <!-- ================= PANEL: TRAVEL MOODS ================= -->
+                <section class="bg-paper p-6 md:p-8 organic-border shadow-sm border border-charcoal/5 relative z-10">
+                    <div class="tape w-20 h-5 top-0 left-10 -translate-y-1/2 rotate-2 tape-mask"></div>
+                    
+                    <h3 class="font-kalam text-2xl font-bold mb-1 flex items-center gap-2">
+                        <i class="ph-duotone ph-map-trifold text-pine"></i> Standard Vibe
+                    </h3>
+                    <p class="font-nunito text-sm text-charcoal/60 mb-6">What kinds of roads should we default to?</p>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button class="chip active px-4 py-2 border-2 border-pine rounded-full font-nunito font-semibold text-sm flex items-center gap-2">
+                            <i class="ph-fill ph-mountains"></i> Scenic Maximalism
+                        </button>
+                        <button class="chip px-4 py-2 border-2 border-charcoal/10 bg-white rounded-full font-nunito font-semibold text-sm text-charcoal/70 flex items-center gap-2">
+                            <i class="ph-fill ph-coffee"></i> Tiny Towns
+                        </button>
+                        <button class="chip px-4 py-2 border-2 border-charcoal/10 bg-white rounded-full font-nunito font-semibold text-sm text-charcoal/70 flex items-center gap-2">
+                            <i class="ph-fill ph-ghost"></i> Weird Americana
+                        </button>
+                        <button class="chip px-4 py-2 border-2 border-charcoal/10 bg-white rounded-full font-nunito font-semibold text-sm text-charcoal/70 flex items-center gap-2">
+                            <i class="ph-fill ph-cloud-rain"></i> Fog & Coast
+                        </button>
+                        <button class="chip px-4 py-2 border-2 border-charcoal/10 bg-white rounded-full font-nunito font-semibold text-sm text-charcoal/70 flex items-center gap-2">
+                            <i class="ph-fill ph-sun"></i> Desert Heat
+                        </button>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t-2 border-charcoal/5">
+                        <p class="font-caveat text-xl text-charcoal float-subtle" style="--r: -1deg;">"You seem to avoid interstates entirely. Noted."</p>
+                    </div>
+                </section>
+
+                <!-- ================= PANEL: CO-PILOT BRAIN ================= -->
+                <section class="bg-white/60 backdrop-blur-md p-6 md:p-8 organic-border-alt shadow-sm border border-charcoal/10">
+                    <h3 class="font-kalam text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i class="ph-duotone ph-brain text-terracotta"></i> AI Guidance Level
+                    </h3>
+
+                    <div class="space-y-10">
+                        <!-- Slider 1 -->
+                        <div>
+                            <div class="flex justify-between font-nunito text-sm font-bold mb-4 uppercase tracking-wider">
+                                <span class="text-charcoal/50">Predictable</span>
+                                <span class="text-terracotta">Adventure Level</span>
+                                <span class="text-charcoal/50">Chaotic</span>
+                            </div>
+                            <div class="relative w-full">
+                                <input type="range" min="1" max="10" value="7" class="w-full relative z-10">
+                                <!-- Custom track background decoration -->
+                                <div class="absolute top-[0.6rem] left-0 w-full h-[2px] bg-terracotta/20 -z-0 rounded-full"></div>
+                            </div>
+                            <p class="font-caveat text-lg text-charcoal/70 mt-3 text-center">"Let's see what happens."</p>
+                        </div>
+
+                        <!-- Slider 2 -->
+                        <div class="pt-6 border-t border-charcoal/5 mt-6">
+                            <div class="flex flex-col mb-4">
+                                <span class="font-nunito font-bold top text-lg">Weirdness Tolerance</span>
+                                <span class="font-nunito text-sm text-charcoal/60">How often should we suggest cursed roadside attractions?</span>
+                            </div>
+                            <input type="range" min="1" max="100" value="85" class="w-full">
+                            <p class="font-caveat text-lg text-terracotta mt-3 text-right">Maximum UFO museums.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= PANEL: PET & CREW ================= -->
+                <section class="bg-[#F8F5EE] p-6 md:p-8 organic-border shadow-inner border border-stone-200 relative overflow-hidden">
+                    <!-- Faint paw pattern background -->
+                    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#222 2px, transparent 2px); background-size: 20px 20px;"></div>
+                    
+                    <h3 class="font-kalam text-2xl font-bold mb-1 flex items-center gap-2 relative z-10">
+                        <i class="ph-fill ph-paw-print text-charcoal"></i> The Co-Pilot
+                    </h3>
+                    <p class="font-nunito text-sm text-charcoal/60 mb-8 relative z-10">Optimizing routes for four legs.</p>
+
+                    <div class="space-y-6 relative z-10">
+                        <!-- Toggle Row -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-nunito font-bold text-lg">Strictly Dog-Friendly</h4>
+                                <p class="font-nunito text-sm text-charcoal/60">Only suggest verified pet-welcoming stops and lodging.</p>
+                            </div>
+                            <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" name="toggle" id="toggle1" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-charcoal/20 appearance-none cursor-pointer z-10" checked/>
+                                <label for="toggle1" class="toggle-label block overflow-hidden h-6 rounded-full bg-charcoal/20 cursor-pointer"></label>
+                            </div>
+                        </div>
+
+                        <!-- Toggle Row -->
+                        <div class="flex items-center justify-between pt-4 border-t border-charcoal/10">
+                            <div>
+                                <h4 class="font-nunito font-bold text-lg">Frequent Grass Breaks</h4>
+                                <p class="font-nunito text-sm text-charcoal/60">Remind to pull over near parks every 2-3 hours.</p>
+                            </div>
+                            <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" name="toggle" id="toggle2" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-charcoal/20 appearance-none cursor-pointer z-10"/>
+                                <label for="toggle2" class="toggle-label block overflow-hidden h-6 rounded-full bg-charcoal/20 cursor-pointer"></label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Save Action Row (Always visible via sticky bottom on mobile) -->
+                <div class="fixed bottom-0 left-0 w-full p-4 bg-sand/90 backdrop-blur-md border-t border-charcoal/10 lg:static lg:bg-transparent lg:border-none lg:p-0 z-50">
+                    <button class="w-full lg:w-auto bg-charcoal text-sand font-kalam font-bold text-xl px-8 py-4 organic-border-alt hover:-translate-y-1 hover:shadow-xl transition-all shadow-md group">
+                        Update Field Notes <i class="ph-bold ph-pencil-simple ml-2 group-hover:rotate-12 transition-transform"></i>
+                    </button>
+                    <p class="hidden lg:inline-block font-caveat text-xl text-pine ml-4 rotate-1">Looking good.</p>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- ==========================================
+             RIGHT RAIL: THE DOSSIER
+        =========================================== -->
+        <aside class="hidden lg:block lg:col-span-3">
+            <div class="sticky top-12 stagger-in" style="--idx:3;">
+                
+                <!-- Profile Identity Card -->
+                <div class="bg-paper p-6 relative shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] organic-border">
+                    <div class="absolute inset-0 bg-noise rounded-3xl opacity-5 pointer-events-none"></div>
+                    
+                    <!-- Clipped Photo -->
+                    <div class="relative w-32 h-32 mx-auto mb-6 transform rotate-2 animate-float shadow-lg border-4 border-white">
+                        <div class="tape w-12 h-4 -top-2 left-1/2 -translate-x-1/2 rotate-1 tape-mask z-20"></div>
+                        <img src="https://images.unsplash.com/photo-1534008897995-27a23e859048?auto=format&fit=crop&w=400&q=80" alt="Traveler resting near truck" class="w-full h-full object-cover">
+                        
+                        <!-- Badge Overlap -->
+                        <div class="absolute -bottom-4 -right-4 w-12 h-12 bg-mustard rounded-full flex items-center justify-center border-2 border-paper text-charcoal shadow-sm transform -rotate-12">
+                            <i class="ph-fill ph-target text-xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <h4 class="font-kalam text-3xl font-bold text-charcoal">Jamie & Buster</h4>
+                        <div class="inline-flex items-center gap-1 mt-1 px-3 py-1 bg-terracotta/10 text-terracotta font-nunito font-bold text-xs uppercase tracking-widest rounded-full">
+                            Chaos Navigator
+                        </div>
+                    </div>
+
+                    <div class="mt-8 space-y-4 font-nunito text-sm">
+                        <div class="flex justify-between border-b border-charcoal/10 pb-2">
+                            <span class="text-charcoal/50 font-bold uppercase">Miles Tracked</span>
+                            <span class="font-black">12,408</span>
+                        </div>
+                        <div class="flex justify-between border-b border-charcoal/10 pb-2">
+                            <span class="text-charcoal/50 font-bold uppercase">Scenic Loyalty</span>
+                            <span class="font-black text-pine">94%</span>
+                        </div>
+                        <div class="flex justify-between border-b border-charcoal/10 pb-2">
+                            <span class="text-charcoal/50 font-bold uppercase">Top Terrain</span>
+                            <span class="font-black">Desert / Scrub</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 p-4 bg-terracotta/5 organic-border-alt relative">
+                        <i class="ph-duotone ph-push-pin absolute -top-3 left-4 text-2xl text-terracotta/50 drop-shadow-sm"></i>
+                        <p class="font-caveat text-xl text-charcoal leading-tight">
+                            "You have an undeniable attraction to sketchy neon signs. I've adjusted the routing logic."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Patches/Badges -->
+                <div class="mt-8 p-4">
+                    <h5 class="font-nunito font-bold text-xs uppercase text-charcoal/50 tracking-widest mb-4">Acquired Badges</h5>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="w-12 h-12 rounded-full bg-pine flex items-center justify-center text-paper shadow-sm transition-transform hover:scale-110 cursor-help" title="Night Driver">
+                            <i class="ph-fill ph-moon-stars text-xl"></i>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-terracotta flex items-center justify-center text-paper shadow-sm transition-transform hover:scale-110 cursor-help" title="Diner Loyalist">
+                            <i class="ph-fill ph-hamburger text-xl"></i>
+                        </div>
+                        <div class="w-12 h-12 rounded-full border-2 border-dashed border-charcoal/20 flex items-center justify-center text-charcoal/20">
+                            <i class="ph-bold ph-lock"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Arbitrary Vanilla JS to handle custom toggle styles visually if needed (CSS already handles it, but good practice for extending logic) -->
+    <script>
+        // Optional JS to handle state changes dynamically (e.g., updating chip styles)
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                const target = e.currentTarget;
+                if(target.classList.contains('active')) {
+                    target.classList.remove('active', 'bg-pine', 'text-paper', 'border-pine');
+                    target.classList.add('bg-white', 'text-charcoal/70', 'border-charcoal/10');
+                } else {
+                    target.classList.add('active', 'bg-pine', 'text-paper', 'border-pine');
+                    target.classList.remove('bg-white', 'text-charcoal/70', 'border-charcoal/10');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

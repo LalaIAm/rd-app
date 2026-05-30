@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RoadDoggs - Lost The Keys?</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Kalam:wght@300;400;700&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#4E6B5A',
+                        terracotta: '#D15A43',
+                        mustard: '#E1B55A',
+                        sand: '#F4EDE1',
+                        dust: '#FAF9F5',
+                        charcoal: '#222222',
+                    },
+                    fontFamily: {
+                        kalam: ['Kalam', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        caveat: ['Caveat', 'cursive'],
+                        playfair: ['Playfair Display', 'serif'],
+                    },
+                    transitionTimingFunction: {
+                        'spring': 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base / Resets */
+        body { margin: 0; padding: 0; background-color: #FAF9F5; overflow-x: hidden; }
+        
+        /* Analog / Tactical Textures */
+        .noise-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .warm-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle at 20% 30%, rgba(225, 184, 90, 0.08) 0%, rgba(209, 90, 67, 0.03) 40%, transparent 80%);
+        }
+
+        /* Materiality / Organic Shapes */
+        .organic-border {
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        }
+        
+        .paper-card {
+            background-color: #ffffff;
+            /* Subtle paper fiber texture simulation */
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' result='noise'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.04 0' in='noise' result='coloredNoise'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23f)'/%3E%3C/svg%3E");
+            box-shadow: 
+                0 20px 40px -15px rgba(34, 34, 34, 0.08),
+                0 0 0 1px rgba(34, 34, 34, 0.05),
+                inset 0 0 20px rgba(244, 237, 225, 0.3);
+        }
+
+        .tape {
+            background-color: rgba(244, 237, 225, 0.9);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: absolute;
+            height: 24px;
+            width: 80px;
+            transform: rotate(-3deg);
+            z-index: 20;
+            backdrop-filter: blur(2px);
+            /* Torn edge effect via clip-path */
+            clip-path: polygon(0% 10%, 5% 0%, 10% 8%, 15% 0%, 20% 9%, 25% 1%, 30% 10%, 35% 2%, 40% 9%, 45% 0%, 50% 10%, 55% 1%, 60% 9%, 65% 0%, 70% 10%, 75% 1%, 80% 9%, 85% 0%, 90% 10%, 95% 1%, 100% 8%, 100% 90%, 95% 99%, 90% 92%, 85% 98%, 80% 91%, 75% 100%, 70% 92%, 65% 99%, 60% 91%, 55% 98%, 50% 90%, 45% 99%, 40% 91%, 35% 100%, 30% 92%, 25% 99%, 20% 91%, 15% 100%, 10% 90%, 5% 98%, 0% 90%);
+        }
+
+        /* Form Inputs */
+        .analog-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(34, 34, 34, 0.15);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .analog-input:focus {
+            border-bottom-color: #D15A43;
+            background-color: rgba(244, 237, 225, 0.3);
+        }
+
+        /* Typography & Utilities */
+        .curved-text-path {
+            fill: transparent;
+        }
+        .text-follow-path {
+            font-family: 'Kalam', cursive;
+            fill: #4E6B5A;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* Animations */
+        @keyframes drawRoute {
+            0% { stroke-dashoffset: 1000; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .path-draw {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawRoute 20s linear infinite;
+        }
+
+        @keyframes float-gentle {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-8px) rotate(calc(var(--r, 0deg) + 1deg)); }
+        }
+        .float-gentle {
+            animation: float-gentle 6s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes dashLine {
+            to { stroke-dashoffset: -20; }
+        }
+        .animate-dash {
+            animation: dashLine 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="font-nunito text-charcoal antialiased flex flex-col min-h-[100dvh]">
+
+    <!-- Texture Overlays -->
+    <div class="noise-bg"></div>
+    <div class="warm-gradient"></div>
+
+    <!-- Background Cinematic Route Lines -->
+    <svg class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-[0.06]" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+        <path d="M -100,800 Q 200,600 300,400 T 700,200 Q 900,100 1100,-100" fill="none" class="path-draw" stroke="#222222" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M 0,100 Q 300,300 400,600 T 800,800 Q 900,900 1100,1100" fill="none" class="path-draw" style="animation-duration: 25s; animation-delay: -5s;" stroke="#D15A43" stroke-dasharray="10 15" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+
+    <!-- Header / Brand -->
+    <header class="absolute top-0 left-0 w-full p-6 md:p-8 z-30 flex justify-between items-center">
+        <a href="#" class="inline-flex items-center space-x-3 group relative z-10" rel="nofollow">
+            <div class="relative w-8 h-8 md:w-10 md:h-10 border-2 border-charcoal rounded-full flex items-center justify-center transform -rotate-12 group-hover:rotate-0 transition-transform duration-300 ease-spring bg-white">
+                <i class="ph-fill ph-paw-print text-charcoal text-lg md:text-xl transform -translate-y-[1px]"></i>
+            </div>
+            <span class="font-kalam font-bold text-2xl md:text-3xl text-charcoal tracking-wide mt-1">RoadDoggs</span>
+        </a>
+        <a href="#" class="font-nunito font-bold text-sm tracking-widest uppercase text-charcoal/50 hover:text-pine transition-colors z-10" rel="nofollow">
+            Back to Login
+        </a>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4 relative z-10 w-full mt-12 md:mt-0">
+        
+        <!-- Interactive Card Container -->
+        <div class="relative w-full max-w-[440px] float-gentle" style="--r: -1.5deg;">
+            
+            <!-- Tape Decorations -->
+            <div class="tape top-[-10px] left-[15%] rotate-[-4deg]"></div>
+            <div class="tape bottom-[-10px] right-[15%] rotate-[3deg] opacity-70 w-16"></div>
+
+            <!-- The Paper Card -->
+            <div class="paper-card organic-border w-full p-8 md:p-12 transition-all duration-500 relative bg-[#FFFCF8]">
+                
+                <!-- Internal border subtle offset -->
+                <div class="absolute inset-[6px] border border-charcoal/5 organic-border pointer-events-none"></div>
+
+                <!-- STATE 1: FORM -->
+                <div id="state-form" class="relative transition-all duration-500 ease-in-out">
+                    
+                    <!-- Form Header -->
+                    <div class="mb-8">
+                        <i class="ph-duotone ph-map-trifold text-4xl text-mustard mb-4 inline-block transform -rotate-6"></i>
+                        <h1 class="font-playfair text-4xl md:text-[2.75rem] font-bold text-charcoal leading-[1.05] tracking-tight mb-3 uppercase">
+                            Lost the Keys?
+                        </h1>
+                        <p class="font-nunito font-semibold text-charcoal/60 text-[1.05rem] leading-snug">
+                            No worries. We’ll get you rolling again.
+                        </p>
+                    </div>
+
+                    <!-- Form logic mock via JS onsubmit -->
+                    <form id="resetForm" class="space-y-8">
+                        <div class="relative group">
+                            <label for="email" class="block font-nunito font-bold text-[11px] uppercase tracking-widest text-pine mb-1">Account Email</label>
+                            <div class="relative">
+                                <input type="email" id="email" required placeholder="drifter@example.com" 
+                                       class="analog-input w-full py-3 text-lg font-nunito font-bold text-charcoal placeholder:text-charcoal/30 placeholder:font-normal">
+                                <i class="ph ph-envelope-simple absolute right-2 top-[55%] -translate-y-1/2 text-charcoal/30 group-focus-within:text-terracotta transition-colors text-xl"></i>
+                            </div>
+                        </div>
+
+                        <div class="relative pt-2">
+                            <!-- Handwritten helper text -->
+                            <div class="absolute -top-4 right-[-10px] md:-right-8 rotate-[8deg] pointer-events-none">
+                                <p class="font-caveat text-xl text-terracotta leading-none">
+                                    Maybe check spam<br>before hitchhiking.
+                                </p>
+                                <svg class="w-8 h-8 text-terracotta/50 absolute -bottom-5 left-4 transform rotate-[160deg]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </div>
+
+                            <button type="submit" id="submitBtn" class="w-full bg-terracotta hover:bg-[#B84E3A] text-white font-nunito font-bold tracking-wider text-[15px] py-4 rounded-[14px] flex items-center justify-center space-x-2 relative overflow-hidden transition-all duration-300 active:scale-[0.98] active:translate-y-[1px] shadow-[0_4px_14px_0_rgba(209,90,67,0.39)] hover:shadow-[0_6px_20px_rgba(209,90,67,0.23)]">
+                                <div class="absolute inset-1 border border-white/20 rounded-[10px] pointer-events-none"></div>
+                                <span id="btnText" class="flex items-center gap-2 relative z-10 transition-transform duration-300">
+                                    SEND RESET LINK <i class="ph-bold ph-arrow-right text-lg"></i>
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- STATE 2: SUCCESS -->
+                <div id="state-success" class="hidden opacity-0 absolute inset-0 bg-[#FFFCF8] p-8 md:p-12 flex flex-col items-center justify-center text-center transition-all duration-500 ease-spring organic-border">
+                    
+                    <div class="relative w-32 h-32 mb-6 transform -rotate-3">
+                        <!-- Animated envelope/map vector graphic -->
+                        <svg viewBox="0 0 120 120" class="w-full h-full text-mustard" fill="none" stroke="currentColor">
+                            <!-- Dashed route leading to envelope -->
+                            <path class="animate-dash" stroke-dasharray="4 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M 10 90 Q 30 110, 60 80 T 110 50" stroke="#D15A43"/>
+                            
+                            <!-- Destination Pin -->
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" fill="#FFFCF8" d="M60 70C60 70 75 55 75 42C75 33.7157 68.2843 27 60 27C51.7157 27 45 33.7157 45 42C45 55 60 70 60 70Z"/>
+                            <circle cx="60" cy="42" r="5" fill="currentColor"/>
+                            
+                            <!-- Bouncing Mail Icon Context -->
+                            <g class="animate-pop-in" style="transform-origin: center;">
+                                <rect x="30" y="55" width="60" height="40" rx="4" fill="#F4EDE1" stroke="#222222" stroke-width="2.5"/>
+                                <path d="M 30 65 L 60 85 L 90 65" stroke="#222222" stroke-width="2.5" stroke-linejoin="round"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <h2 class="font-playfair text-3xl font-bold text-charcoal mb-3">
+                        Keys are in the mail.
+                    </h2>
+                    <p class="font-nunito font-semibold text-charcoal/70 text-base mb-8">
+                        Check your inbox. Your route back is on the way.
+                    </p>
+
+                    <a href="#" class="inline-flex items-center gap-2 text-pine font-bold hover:text-terracotta transition-colors group" rel="nofollow">
+                        <i class="ph-bold ph-arrow-left group-hover:-translate-x-1 transition-transform"></i> Return to Camp
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Corner Element: Sleeping Dog Illustration -->
+    <div class="absolute bottom-6 md:bottom-10 right-6 md:right-12 z-20 pointer-events-none opacity-80 mix-blend-multiply">
+        <div class="relative w-32 h-24">
+            <!-- Drawn sleeping dog vibe -->
+            <svg viewBox="0 0 100 80" class="w-full h-full text-pine stroke-current" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Ground curve -->
+                <path d="M 5,70 Q 50,72 95,70" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.5"/>
+                <!-- Body -->
+                <path d="M 25,65 C 25,45 40,40 55,42 C 70,44 75,55 75,65 Z" fill="#F4EDE1" class="fill-sand/40"/>
+                <!-- Snout & Head -->
+                <path d="M 68,60 C 80,62 85,55 85,48 C 85,40 75,35 65,38"/>
+                <!-- Closed Eye -->
+                <path d="M 72,48 Q 75,50 78,48" stroke-width="2"/>
+                <!-- Floppy Ear -->
+                <path d="M 70,36 C 65,25 55,25 50,35 C 48,42 52,48 55,50" fill="#4E6B5A" class="fill-pine"/>
+                <!-- Tail curled -->
+                <path d="M 28,60 C 15,58 10,50 15,42 C 20,35 25,45 30,50"/>
+                
+                <!-- Zzzs -->
+                <path d="M 85,25 L 92,25 L 85,15 L 92,15" stroke-width="1.5" class="animate-pulse" style="animation-duration: 2s;"/>
+                <path d="M 75,12 L 80,12 L 75,5 L 80,5" stroke-width="1" class="animate-pulse" style="animation-duration: 2s; animation-delay: 0.5s;"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Interactive Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('resetForm');
+            const stateForm = document.getElementById('state-form');
+            const stateSuccess = document.getElementById('state-success');
+            const btnText = document.getElementById('btnText');
+            const submitBtn = document.getElementById('submitBtn');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // 1. Loading State
+                btnText.innerHTML = '<i class="ph-bold ph-circle-notch animate-spin text-xl"></i> PACKING BAGS...';
+                submitBtn.classList.add('opacity-90', 'cursor-wait');
+                
+                // 2. Simulate API Call delay
+                setTimeout(() => {
+                    // Transition to Success State
+                    stateForm.style.opacity = '0';
+                    stateForm.style.transform = 'translateY(10px) scale(0.98)';
+                    
+                    setTimeout(() => {
+                        stateForm.classList.add('hidden');
+                        stateSuccess.classList.remove('hidden');
+                        
+                        // Force layout recalculation for transition
+                        void stateSuccess.offsetWidth;
+                        
+                        stateSuccess.classList.remove('opacity-0');
+                        stateSuccess.classList.add('opacity-100');
+                    }, 500); // Wait for fade out
+                    
+                }, 1500); // 1.5s simulated loading
+            });
+        });
+    </script>
+</body>
+</html>
